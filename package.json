@@ -6,7 +6,7 @@
   "directories": {
     "test": "tests"
   },
-"scripts": {
+  "scripts": {
     "test:unit": "jest",
     "test:e2e": "playwright test tests/app.spec.js"
   },
@@ -23,5 +23,9 @@
     "testMatch": [
       "**/*.test.js"
     ]
+  },
+  "dependencies": {
+    "mammoth": "^1.12.0",
+    "pdfjs-dist": "^6.0.227"
   }
 }
