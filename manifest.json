@@ -1,0 +1,22 @@
+{
+  "name": "Omni Focus Pro",
+  "short_name": "OmniFocus",
+  "description": "Ultimate Productivity Suite with Binaural Beats, RSVP Reader, Pomodoro, and more",
+  "version": "44.0",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#020617",
+  "theme_color": "#3b82f6",
+  "icons": [
+    {
+      "src": "icon-192x192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "icon-512x512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
+}

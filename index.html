@@ -1,0 +1,795 @@
+﻿<!DOCTYPE html>
+<html lang="tr" data-theme="night">
+<head>
+<!-- Sentry Error Tracking SDK -->
+<script src="https://js.sentry-cdn.com/YOUR_SENTRY_KEY.min.js" crossorigin="anonymous"></script>
+<script>
+  Sentry.onLoad(function() {
+    Sentry.init({
+      dsn: "YOUR_SENTRY_DSN_URL",
+      release: "omni-focus-pro@45.0",
+      environment: "production",
+      tracesSampleRate: 1.0, // Performans izleme için (Üretimde %20 önerilir)
+    });
+  });
+</script>
+
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Omni Focus Pro V45.0</title>
+    
+    <link rel="manifest" href="manifest.json">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/2.16.105/pdf.min.js"></script>
+    <script>if(typeof pdfjsLib !== 'undefined') { pdfjsLib.GlobalWorkerOptions.disableWorker = true; }</script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/mammoth/1.4.21/mammoth.browser.min.js"></script>
+    
+    <style>
+        /* ==========================================
+           1. RENK PALETİ VE TEMA DEĞİŞKENLERİ
+           ========================================== */
+        :root {
+            --bg-primary: #020617;
+            --bg-card: #0f172a;
+            --bg-secondary: #1e293b;
+            --text-primary: #f8fafc;
+            --text-secondary: #94a3b8;
+            --border: #334155;
+            --accent: #3b82f6;
+            --accent-hover: #2563eb;
+            --danger: #ef4444;
+            --success: #10b981;
+            --warning: #f59e0b;
+        }
+
+        [data-theme="day"] { 
+            --bg-primary: #f8fafc; --bg-card: #ffffff; --bg-secondary: #f1f5f9;
+            --text-primary: #0f172a; --text-secondary: #475569; 
+            --border: #e2e8f0; --accent: #2563eb; --accent-hover: #1d4ed8;
+        }
+        
+        [data-theme="sepia"] { 
+            --bg-primary: #fdf6e3; --bg-card: #f5e9d3; --bg-secondary: #ede0c8;
+            --text-primary: #433422; --text-secondary: #654e38; 
+            --border: #d2c5a7; --accent: #d97706; --accent-hover: #b45309;
+        }
+
+        [data-theme="contrast"] { 
+            --bg-primary: #000000; --bg-card: #000000; --bg-secondary: #111111;
+            --text-primary: #ffffff; --text-secondary: #ffff00; 
+            --border: #ffffff; --accent: #00ff00; --accent-hover: #00cc00;
+            --danger: #ff0000; --success: #00ff00; --warning: #ff00ff;
+        }
+
+        /* ==========================================
+           2. TEMEL AYARLAR VE LAYOUT
+           ========================================== */
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif; }
+        body { background: var(--bg-primary); color: var(--text-primary); padding: 0; transition: background 0.3s, color 0.3s; line-height: 1.6; }
+        .container { padding: 2rem; max-width: 1300px; margin: 0 auto; display: flex; flex-direction: column; gap: 1.5rem; }
+        
+        /* HEADER & TABS */
+        .top-nav { display: flex; justify-content: space-between; align-items: center; background: var(--bg-card); padding: 1rem 2rem; border-bottom: 1px solid var(--border); position: sticky; top: 0; z-index: 100; box-shadow: 0 4px 6px -1px rgba(0,0,0,0.1); }
+        .logo { font-size: 1.25rem; font-weight: 900; color: var(--accent); display: flex; align-items: center; gap: 0.5rem; letter-spacing: 1px; }
+        .version-badge { font-size: 0.7rem; background: var(--bg-primary); padding: 0.2rem 0.5rem; border-radius: 4px; border: 1px solid var(--border); color: var(--text-secondary); }
+        .theme-select { padding: 0.5rem; border-radius: 6px; background: var(--bg-primary); border: 1px solid var(--border); color: var(--text-primary); outline: none; cursor: pointer; font-weight: 600; transition: all 0.2s; }
+        
+        .nav-tabs { display: flex; flex-wrap: wrap; gap: 0.5rem; background: var(--bg-card); padding: 1rem 2rem; border-bottom: 1px solid var(--border); justify-content: center; }
+        .nav-tab { background: var(--bg-primary); color: var(--text-secondary); border: 1px solid var(--border); padding: 0.6rem 1.2rem; border-radius: 8px; cursor: pointer; font-weight: 600; font-size: 0.9rem; display: flex; align-items: center; gap: 0.5rem; transition: all 0.2s ease; outline: none; }
+        .nav-tab:hover { color: var(--text-primary); border-color: var(--accent); }
+        .nav-tab.active { background: var(--accent); color: white; border-color: var(--accent); box-shadow: 0 4px 12px rgba(59, 130, 246, 0.3); }
+
+        .tab-panel { display: none; flex-direction: column; gap: 1.5rem; animation: fadeIn 0.3s ease; }
+        .tab-panel.active { display: flex; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(5px); } to { opacity: 1; transform: translateY(0); } }
+
+        /* KARTLAR VE GENEL BİLEŞENLER */
+        .card { background: var(--bg-card); border: 1px solid var(--border); border-radius: 12px; padding: 1.5rem; box-shadow: 0 4px 6px -1px rgba(0,0,0,0.1); }
+        .card-title { font-size: 1.1rem; color: var(--accent); margin-bottom: 1rem; display: flex; align-items: center; gap: 0.5rem; border-bottom: 1px solid var(--border); padding-bottom: 0.5rem; }
+        
+        .btn { padding: 0.75rem 1.25rem; background: var(--accent); color: white; border: none; border-radius: 8px; cursor: pointer; font-weight: 600; transition: all 0.2s; display: inline-flex; align-items: center; justify-content: center; gap: 0.5rem; outline: none; }
+        .btn:hover { background: var(--accent-hover); transform: translateY(-1px); }
+        .btn-secondary { background: var(--bg-secondary); color: var(--text-primary); border: 1px solid var(--border); }
+        .btn-secondary:hover { border-color: var(--accent); color: var(--accent); }
+        .btn-danger { background: var(--danger); color: white; }
+        .btn-danger:hover { opacity: 0.9; }
+        .btn-block { width: 100%; display: flex; }
+        .btn-sm { padding: 0.5rem 0.75rem; font-size: 0.85rem; }
+
+        .input-group { display: flex; gap: 1rem; margin-bottom: 1rem; }
+        .text-input, .select-input { flex: 1; padding: 0.75rem 1rem; background: var(--bg-secondary); border: 1px solid var(--border); color: var(--text-primary); border-radius: 8px; outline: none; transition: border 0.2s; font-size: 0.9rem; }
+        .text-input:focus, .select-input:focus { border-color: var(--accent); }
+        textarea.text-input { resize: vertical; min-height: 120px; line-height: 1.5; }
+
+        /* ==========================================
+           3. SPESİFİK MODÜL TASARIMLARI
+           ========================================== */
+        
+        /* RSVP Okuyucu */
+        .reader-canvas { background: var(--bg-secondary); border: 1px solid var(--border); border-radius: 12px; height: 300px; display: flex; align-items: center; justify-content: center; margin-bottom: 1rem; position: relative; box-shadow: inset 0 4px 20px rgba(0,0,0,0.2); }
+        .reader-word { font-size: 4rem; font-weight: 500; text-align: center; }
+        .b-bold { font-weight: 900; color: var(--accent); } 
+        .progress-bar { height: 8px; background: var(--bg-secondary); width: 100%; border-radius: 4px; overflow: hidden; border: 1px solid var(--border); margin-bottom: 1rem; }
+        .progress-fill { height: 100%; background: var(--accent); width: 0%; transition: width 0.1s linear; }
+
+        /* Görev Matrisi */
+        .tasks-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+        .task-quadrant { background: var(--bg-secondary); border: 1px solid var(--border); border-radius: 8px; padding: 1rem; }
+        .q1 .card-title { color: var(--danger); border-color: var(--danger); } 
+        .q2 .card-title { color: var(--success); border-color: var(--success); } 
+        .q3 .card-title { color: var(--warning); border-color: var(--warning); } 
+        .q4 .card-title { color: var(--text-secondary); border-color: var(--border); } 
+        .task-item { display: flex; align-items: center; gap: 0.75rem; background: var(--bg-card); padding: 0.75rem; border: 1px solid var(--border); border-radius: 6px; margin-bottom: 0.5rem; transition: border 0.2s; }
+        .task-item:hover { border-color: var(--accent); }
+        .task-item.done span { text-decoration: line-through; opacity: 0.5; }
+        .task-text { flex: 1; font-size: 0.9rem; }
+        .task-checkbox { width: 18px; height: 18px; accent-color: var(--accent); cursor: pointer; }
+
+        /* Zamanlayıcılar */
+        .timers-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem; }
+        .timer-display { font-size: 4.5rem; font-weight: 900; text-align: center; margin: 1rem 0; font-variant-numeric: tabular-nums; letter-spacing: -2px; }
+        .badge { display: inline-block; padding: 0.3rem 1rem; border-radius: 999px; font-size: 0.85rem; font-weight: bold; text-transform: uppercase; letter-spacing: 1px; }
+        .badge.work { background: rgba(59, 130, 246, 0.15); color: var(--accent); border: 1px solid var(--accent); }
+        .badge.break { background: rgba(16, 185, 129, 0.15); color: var(--success); border: 1px solid var(--success); }
+        .laps-container { max-height: 150px; overflow-y: auto; margin-top: 1rem; font-size: 0.9rem; color: var(--text-secondary); }
+        .lap-item { border-bottom: 1px solid var(--border); padding: 0.5rem 0; display: flex; justify-content: space-between; }
+
+        /* Analiz & Alışkanlıklar */
+        .analytics-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 1rem; margin-bottom: 1.5rem; }
+        .stat-box { background: var(--bg-secondary); border: 1px solid var(--border); border-radius: 8px; padding: 1.5rem; text-align: center; }
+        .stat-value { font-size: 2.5rem; font-weight: 900; color: var(--accent); }
+        .stat-label { font-size: 0.85rem; color: var(--text-secondary); text-transform: uppercase; font-weight: bold; margin-top: 0.5rem; }
+        
+        .habit-item { display: flex; justify-content: space-between; align-items: center; padding: 1rem; background: var(--bg-secondary); border: 1px solid var(--border); border-radius: 8px; margin-bottom: 0.5rem; }
+        .habit-streak { font-size: 1.25rem; font-weight: bold; color: var(--warning); display: flex; align-items: center; gap: 0.5rem; }
+
+        /* Hafıza Oyunları */
+        .schulte-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; max-width: 350px; margin: 1.5rem auto; }
+        .schulte-btn { aspect-ratio: 1; font-size: 1.5rem; font-weight: bold; background: var(--bg-secondary); border: 1px solid var(--border); color: var(--text-primary); cursor: pointer; border-radius: 8px; transition: all 0.1s; }
+        .schulte-btn:hover { background: var(--accent); color: white; border-color: var(--accent); }
+        .schulte-btn.correct { background: var(--success); color: white; border-color: var(--success); }
+        .schulte-btn.wrong { background: var(--danger); color: white; border-color: var(--danger); animation: shake 0.3s; }
+        @keyframes shake { 0%, 100% { transform: translateX(0); } 25% { transform: translateX(-5px); } 75% { transform: translateX(5px); } }
+
+        .three-cols { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 1.5rem; }
+
+        /* Sözlük Tooltip */
+        #translationTooltip { display: none; position: fixed; background: var(--bg-card); border: 1px solid var(--accent); padding: 1rem; border-radius: 8px; box-shadow: 0 10px 25px rgba(0,0,0,0.5); z-index: 1000; min-width: 200px; }
+
+        /* Kütüphane */
+        .accordion-item { border: 1px solid var(--border); border-radius: 8px; margin-bottom: 0.5rem; background: var(--bg-secondary); overflow: hidden; }
+        .accordion-header { padding: 1rem; font-weight: bold; cursor: pointer; display: flex; justify-content: space-between; align-items: center; }
+        .accordion-header:hover { background: var(--bg-card); color: var(--accent); }
+        .accordion-content { padding: 0 1rem; max-height: 0; overflow: hidden; transition: max-height 0.3s ease; color: var(--text-secondary); font-size: 0.95rem; }
+        .accordion-item.open .accordion-content { padding: 1rem; max-height: 1000px; border-top: 1px solid var(--border); }
+
+        @media (max-width: 900px) {
+            .tasks-grid, .timers-grid, .three-cols { grid-template-columns: 1fr; }
+            .nav-tabs { padding: 0.5rem; }
+            .nav-tab { padding: 0.5rem 0.8rem; font-size: 0.8rem; }
+        }
+    </style>
+</head>
+<body>
+
+    <header class="top-nav" role="banner">
+        <div class="logo" aria-label="Omni Focus Pro Logo">
+            <i class="fas fa-brain" aria-hidden="true"></i> OMNI FOCUS PRO 
+            <span class="version-badge">V45.0 Master</span>
+        </div>
+        <div style="display: flex; gap: 1rem; align-items: center;">
+            <button class="btn btn-secondary btn-sm" onclick="OmniSync.exportData()" aria-label="Verileri Yedekle" title="Tüm Veriyi İndir"><i class="fas fa-download"></i></button>
+            <button class="btn btn-secondary btn-sm" onclick="document.getElementById('importFile').click()" aria-label="Verileri Yükle" title="Yedekten Geri Yükle"><i class="fas fa-upload"></i></button>
+            <input type="file" id="importFile" style="display: none;" accept=".json" onchange="OmniSync.importData(event)">
+            
+            <select id="themeSelector" class="theme-select" aria-label="Tema Seçimi" onchange="OmniTheme.changeTheme(this.value)">
+                <option value="night">🌙 Gece</option>
+                <option value="day">☀️ Gündüz</option>
+                <option value="sepia">📜 Sepya</option>
+                <option value="contrast">👁️ Yüksek Kontrast</option>
+            </select>
+        </div>
+    </header>
+
+    <nav class="nav-tabs" role="navigation" aria-label="Ana Menü">
+        <button class="nav-tab active" onclick="switchTab('rsvp')"><i class="fas fa-play-circle"></i> Okuyucu</button>
+        <button class="nav-tab" onclick="switchTab('pomo')"><i class="fas fa-clock"></i> Zaman</button>
+        <button class="nav-tab" onclick="switchTab('tasks')"><i class="fas fa-tasks"></i> Görev</button>
+        <button class="nav-tab" onclick="switchTab('audio')"><i class="fas fa-headphones-alt"></i> Ses Odası</button>
+        <button class="nav-tab" onclick="switchTab('memory')"><i class="fas fa-brain"></i> Hafıza & Notlar</button>
+        <button class="nav-tab" onclick="switchTab('analytics')"><i class="fas fa-chart-line"></i> Analiz & Alışkanlık</button>
+        <button class="nav-tab" onclick="switchTab('guide')"><i class="fas fa-book"></i> Kitaplık</button>
+    </nav>
+
+    <main class="container" role="main">
+
+        <!-- 1. BİYONİK HIZLI OKUYUCU (RSVP) -->
+        <section class="tab-panel active" id="panel-rsvp">
+            <div class="card">
+                <h2 class="card-title"><i class="fas fa-book-open"></i> Biyonik Hızlı Okuyucu (RSVP)</h2>
+                
+                <div class="input-group" style="margin-bottom: 0.5rem;">
+                    <textarea id="readerInput" class="text-input" aria-label="Metin giriş alanı" placeholder="Hızlı okumak istediğiniz metni buraya yapıştırın veya bir .txt, .pdf, .docx dosyası sürükleyip bırakın..."></textarea>
+                </div>
+                
+                <div style="display: flex; gap: 0.5rem; margin-bottom: 1.5rem; flex-wrap: wrap;">
+                    <input type="file" id="fileUploader" style="display: none;" accept=".txt,.md,.pdf,.docx,.epub" onchange="handleFile(this)">
+                    <button class="btn btn-secondary btn-sm" onclick="document.getElementById('fileUploader').click()"><i class="fas fa-folder-open"></i> Dosya Seç (.pdf, .docx, .txt)</button>
+                    <button class="btn btn-secondary btn-sm" onclick="document.getElementById('readerInput').value = ''"><i class="fas fa-eraser"></i> Temizle</button>
+                </div>
+
+                <div id="historyContainer" style="margin-bottom: 1.5rem; display: none;">
+                    <span style="font-size: 0.85rem; color: var(--text-secondary); display: block; margin-bottom: 0.5rem; font-weight: bold;"><i class="fas fa-history"></i> Son Okunanlar:</span>
+                    <div id="historyList" style="display: flex; gap: 0.5rem; overflow-x: auto; padding-bottom: 0.5rem;"></div>
+                </div>
+                
+                <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem; margin-bottom: 1rem;">
+                    <div style="display: flex; gap: 0.5rem;">
+                        <button class="btn" style="background: var(--success);" onclick="OmniReader.processText()"><i class="fas fa-cogs"></i> Metni İşle</button>
+                        <button class="btn" style="background: var(--warning); display: none;" id="btnResumeRead" onclick="OmniReader.resume()"><i class="fas fa-bookmark"></i> Kaldığım Yerden Devam Et</button>
+                    </div>
+                    <div style="display: flex; align-items: center; gap: 0.5rem;">
+                        <label for="inpWpm" style="font-size: 0.9rem; color: var(--text-secondary); font-weight: bold;">Hız (WPM):</label>
+                        <input type="number" id="inpWpm" value="350" class="text-input" style="width: 80px; padding: 0.5rem;" aria-label="Okuma hızı">
+                    </div>
+                </div>
+
+                <div style="display: flex; background: var(--bg-secondary); border: 1px solid var(--border); border-radius: 8px; padding: 0.25rem; margin-bottom: 1rem;">
+                    <button class="btn" style="flex: 1; background: transparent; color: var(--text-secondary); box-shadow: none;" id="btnViewRsvp" onclick="OmniReader.switchView('rsvp')">RSVP Modu</button>
+                    <button class="btn" style="flex: 1; background: transparent; color: var(--text-secondary); box-shadow: none;" id="btnViewText" onclick="OmniReader.switchView('text')">Düz Metin & AI Özet</button>
+                </div>
+
+                <!-- RSVP Ekranı -->
+                <div class="reader-canvas" id="viewRsvp" aria-live="polite">
+                    <div class="reader-word" id="readerDisplay">HAZIR</div>
+                </div>
+                
+                <!-- Düz Metin & AI Ekranı -->
+                <div id="viewText" style="display: none; background: var(--bg-secondary); border: 1px solid var(--border); border-radius: 12px; padding: 2rem; font-size: 1.15rem; line-height: 1.8; text-align: justify; height: 350px; overflow-y: auto; margin-bottom: 1rem;">
+                    <div style="text-align: right; margin-bottom: 1rem;">
+                        <button class="btn btn-sm" onclick="OmniAI.summarize()"><i class="fas fa-robot"></i> Çevrimdışı AI Özet Çıkar</button>
+                    </div>
+                    <div id="textReadContent">
+                        <p style="color: var(--text-secondary); text-align: center;">Metni işledikten sonra burada okuyabilir ve bilmediğiniz kelimelere çift tıklayarak çevirebilirsiniz.</p>
+                    </div>
+                </div>
+
+                <div class="progress-bar"><div class="progress-fill" id="readerProgress"></div></div>
+                
+                <div style="display: flex; gap: 0.5rem; justify-content: center; margin-top: 1.5rem;" id="rsvpControls">
+                    <button class="btn" id="btnReaderPlay" onclick="OmniReader.toggle()"><i class="fas fa-play"></i> Başlat (Space)</button>
+                    <button class="btn btn-secondary" onclick="OmniReader.seek(-15)" title="15 Kelime Geri"><i class="fas fa-backward"></i></button>
+                    <button class="btn btn-secondary" onclick="OmniReader.seek(15)" title="15 Kelime İleri"><i class="fas fa-forward"></i></button>
+                    <button class="btn btn-danger" onclick="OmniReader.reset()"><i class="fas fa-stop"></i> Sıfırla</button>
+                </div>
+            </div>
+        </section>
+
+        <!-- 2. ZAMANLAYICILAR -->
+        <section class="tab-panel" id="panel-pomo">
+            <div class="timers-grid">
+                <div class="card">
+                    <h2 class="card-title"><i class="fas fa-tomato"></i> Pomodoro Motoru</h2>
+                    <div style="text-align: center; margin-top: 0.5rem;">
+                        <span id="pomoBadge" class="badge work">Çalışma Evresi</span>
+                    </div>
+                    <div class="timer-display" id="pomoDisplay">25:00</div>
+                    
+                    <div style="text-align: center; margin-bottom: 1.5rem; background: var(--bg-secondary); padding: 0.75rem; border-radius: 8px; border: 1px solid var(--border);">
+                        <label style="cursor: pointer; font-size: 0.85rem; font-weight: bold;">
+                            <input type="checkbox" id="chkSyncAudio" checked> 🎧 Ses Senkronizasyonu (Çalışma: Beta, Mola: Alpha)
+                        </label>
+                    </div>
+
+                    <div style="display: flex; gap: 0.5rem; justify-content: center; margin-bottom: 1.5rem;">
+                        <button class="btn" id="btnPomo" onclick="OmniTimers.togglePomo()"><i class="fas fa-play"></i> Başlat</button>
+                        <button class="btn btn-danger" onclick="OmniTimers.resetPomo()"><i class="fas fa-stop"></i> Sıfırla</button>
+                    </div>
+
+                    <div class="input-group">
+                        <div style="flex:1;">
+                            <label style="font-size:0.8rem; font-weight:bold; display:block; margin-bottom:0.4rem;">Çalışma (Dk)</label>
+                            <input type="number" id="cfgWork" class="text-input" value="25" onchange="OmniTimers.resetPomo()">
+                        </div>
+                        <div style="flex:1;">
+                            <label style="font-size:0.8rem; font-weight:bold; display:block; margin-bottom:0.4rem;">Mola (Dk)</label>
+                            <input type="number" id="cfgBreak" class="text-input" value="5" onchange="OmniTimers.resetPomo()">
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <h2 class="card-title"><i class="fas fa-stopwatch"></i> Serbest Kronometre</h2>
+                    <div class="timer-display" id="swDisplay">00:00:00</div>
+                    <div style="display: flex; gap: 0.5rem; justify-content: center;">
+                        <button class="btn" id="btnSw" onclick="OmniTimers.toggleSw()"><i class="fas fa-play"></i> Başlat</button>
+                        <button class="btn btn-danger" onclick="OmniTimers.resetSw()"><i class="fas fa-stop"></i> Sıfırla</button>
+                        <button class="btn btn-secondary" onclick="OmniTimers.lapSw()"><i class="fas fa-flag"></i> Tur</button>
+                    </div>
+                    <div class="laps-container" id="lapsList"></div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 3. GÖREV MATRİSİ -->
+        <section class="tab-panel" id="panel-tasks">
+            <div class="card">
+                <h2 class="card-title"><i class="fas fa-tasks"></i> Eisenhower Matrisi</h2>
+                <div class="input-group">
+                    <input type="text" id="taskInput" class="text-input" placeholder="Zihnini boşalt, buraya bir görev yaz...">
+                    <select id="taskQuad" class="select-input" style="flex: 0.5;">
+                        <option value="q1">1. YAP (Acil & Önemli)</option>
+                        <option value="q2">2. PLANLA (Önemli)</option>
+                        <option value="q3">3. DEVRET (Acil)</option>
+                        <option value="q4">4. SİL (Gereksiz)</option>
+                    </select>
+                    <button class="btn" onclick="OmniTasks.add()"><i class="fas fa-plus"></i> Ekle</button>
+                </div>
+                <div class="tasks-grid">
+                    <div class="task-quadrant q1"><h3 class="card-title" style="font-size:0.9rem;">1. YAP</h3><div id="mq1"></div></div>
+                    <div class="task-quadrant q2"><h3 class="card-title" style="font-size:0.9rem;">2. PLANLA</h3><div id="mq2"></div></div>
+                    <div class="task-quadrant q3"><h3 class="card-title" style="font-size:0.9rem;">3. DEVRET</h3><div id="mq3"></div></div>
+                    <div class="task-quadrant q4"><h3 class="card-title" style="font-size:0.9rem;">4. SİL</h3><div id="mq4"></div></div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 4. SES ODASI -->
+        <section class="tab-panel" id="panel-audio">
+            <div class="card">
+                <h2 class="card-title"><i class="fas fa-headphones-alt"></i> Gelişmiş Binaural Ses Odası</h2>
+                <p style="font-size: 0.85rem; color: var(--text-secondary); margin-bottom: 1.5rem;">
+                    ⚠️ Lütfen kulaklık takın. Sol ve sağ kulağa farklı frekanslar gönderilerek beyninizde 3. bir odak dalgası oluşturulacaktır.
+                </p>
+                <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 1.5rem; margin-bottom: 1.5rem;">
+                    <div style="background: var(--bg-secondary); padding: 1.5rem; border-radius: 8px; border: 1px solid var(--border);">
+                        <label style="font-weight: bold; margin-bottom: 0.5rem; display: block;">Sol Kulak (Temel Frekans)</label>
+                        <div style="font-size: 1.5rem; color: var(--accent); font-weight: 900; margin-bottom: 1rem;" id="valBaseFreq">300 Hz</div>
+                        <input type="range" id="inpBaseFreq" min="100" max="500" value="300" style="width: 100%; accent-color: var(--accent);" oninput="document.getElementById('valBaseFreq').textContent = this.value + ' Hz'">
+                    </div>
+                    <div style="background: var(--bg-secondary); padding: 1.5rem; border-radius: 8px; border: 1px solid var(--border);">
+                        <label style="font-weight: bold; margin-bottom: 0.5rem; display: block;">Beyin Dalgası (Hedef Fark)</label>
+                        <div style="font-size: 1.5rem; color: var(--accent); font-weight: 900; margin-bottom: 1rem;" id="valTargetFreq">10 Hz (Alpha)</div>
+                        <input type="range" id="inpTargetFreq" min="1" max="40" value="10" style="width: 100%; accent-color: var(--accent);" oninput="document.getElementById('valTargetFreq').textContent = this.value + ' Hz'">
+                    </div>
+                </div>
+                <div style="display: flex; gap: 1rem; align-items: center; flex-wrap: wrap;">
+                    <select id="inpWaveType" class="select-input" style="flex: 1; min-width: 150px;">
+                        <option value="sine">Dalga Tipi: Sinüs (Yumuşak)</option>
+                        <option value="square">Dalga Tipi: Kare (Sert)</option>
+                        <option value="triangle">Dalga Tipi: Üçgen (Orta)</option>
+                    </select>
+                    <button class="btn" id="btnAudio" onclick="OmniAudio.toggle()" style="flex: 2; padding: 1rem; font-size: 1.1rem; min-width: 200px;">
+                        <i class="fas fa-play"></i> Sesi Başlat
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- 5. HAFIZA & NOTLAR -->
+        <section class="tab-panel" id="panel-memory">
+            <div class="three-cols">
+                <div class="card">
+                    <h2 class="card-title"><i class="fas fa-eye"></i> Schulte Tablosu</h2>
+                    <p style="font-size: 0.8rem; color: var(--text-secondary);">Gözünü tam ortaya sabitle ve çevresel görüşünle sırayla 1'den 25'e kadar bul.</p>
+                    <div style="text-align: center; margin-top: 1rem;">
+                        <button class="btn btn-sm" onclick="OmniMemory.initSchulte()"><i class="fas fa-play"></i> Tabloyu Başlat</button>
+                    </div>
+                    <div class="schulte-grid" id="schulteBoard" style="display: none;"></div>
+                    <div id="schulteResult" style="text-align: center; font-weight: bold; color: var(--success); margin-top: 1rem;"></div>
+                </div>
+
+                <div class="card">
+                    <h2 class="card-title"><i class="fas fa-sticky-note"></i> Hızlı Notlar</h2>
+                    <textarea id="notesArea" class="text-input" placeholder="Aklına gelenleri hemen buraya yaz..." oninput="OmniNotes.save()"></textarea>
+                    <div style="display: flex; gap: 0.5rem; margin-top: 1rem;">
+                        <button class="btn btn-secondary btn-block" onclick="OmniNotes.export()"><i class="fas fa-download"></i> İndir</button>
+                        <button class="btn btn-danger btn-block" onclick="OmniNotes.clear()"><i class="fas fa-trash"></i> Temizle</button>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <h2 class="card-title"><i class="fas fa-language"></i> Kelime Ezberleyici</h2>
+                    <div class="input-group" style="margin-bottom: 1rem;">
+                        <input type="text" id="vocabTr" class="text-input" placeholder="Türkçe">
+                        <input type="text" id="vocabEn" class="text-input" placeholder="Yabancı">
+                    </div>
+                    <button class="btn btn-block" style="margin-bottom: 1rem;" onclick="OmniVocab.add()"><i class="fas fa-plus"></i> Ekle</button>
+                    <div id="vocabList" style="max-height: 120px; overflow-y: auto; margin-bottom: 1rem; border: 1px solid var(--border); border-radius: 6px; padding: 0.5rem;"></div>
+                    <div style="display: flex; gap: 0.5rem;">
+                        <button class="btn btn-block" style="background: var(--warning);" onclick="OmniVocab.test()"><i class="fas fa-question-circle"></i> Test</button>
+                        <button class="btn btn-danger btn-block" onclick="OmniVocab.clear()"><i class="fas fa-trash"></i></button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 6. ANALİZ VE ALIŞKANLIKLAR -->
+        <section class="tab-panel" id="panel-analytics">
+            <div class="card" style="margin-bottom: 1.5rem;">
+                <h2 class="card-title"><i class="fas fa-chart-pie"></i> Pomodoro Analitiği</h2>
+                <div class="analytics-grid">
+                    <div class="stat-box">
+                        <div class="stat-value" id="statFocusTime">0<span style="font-size:1.2rem;">dk</span></div>
+                        <div class="stat-label">Bugün Odaklanma</div>
+                    </div>
+                    <div class="stat-box">
+                        <div class="stat-value" id="statPomoCount">0</div>
+                        <div class="stat-label">Tamamlanan Seans</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card">
+                <h2 class="card-title"><i class="fas fa-calendar-check"></i> Zinciri Kırma (Alışkanlıklar)</h2>
+                <div class="input-group">
+                    <input type="text" id="habitInput" class="text-input" placeholder="Yeni alışkanlık (Örn: Her gün 20 sayfa kitap okuma)">
+                    <button class="btn" onclick="OmniHabits.add()"><i class="fas fa-plus"></i> Ekle</button>
+                </div>
+                <div id="habitsList"></div>
+            </div>
+        </section>
+
+        <!-- 7. KÜTÜPHANE (GUIDE) -->
+        <section class="tab-panel" id="panel-guide">
+            <div class="card">
+                <h2 class="card-title"><i class="fas fa-book"></i> Bilgi Kütüphanesi</h2>
+                <input type="text" class="text-input" id="libSearch" placeholder="🔍 Kütüphanede Ara (Parkinson, Pomodoro)..." oninput="searchLibrary()" style="margin-bottom: 1rem;">
+                
+                <div class="accordion" id="lib-content">
+                    <div class="accordion-item">
+                        <div class="accordion-header" onclick="toggleAcc(this)"><span>1. Kurbağayı Ye (Eat the Frog)</span><i class="fas fa-chevron-down"></i></div>
+                        <div class="accordion-content"><p>Günün en zor, en çok ertelemek istediğin işini (bilişsel yükü en ağır olan) sabah ilk iş olarak hallet.</p></div>
+                    </div>
+                    <div class="accordion-item">
+                        <div class="accordion-header" onclick="toggleAcc(this)"><span>2. İki Dakika Kuralı</span><i class="fas fa-chevron-down"></i></div>
+                        <div class="accordion-content"><p>Gelen bir görev 2 dakikadan kısa sürecekse planlama, hemen o an yap ve sil.</p></div>
+                    </div>
+                    <div class="accordion-item">
+                        <div class="accordion-header" onclick="toggleAcc(this)"><span>3. Parkinson Yasası</span><i class="fas fa-chevron-down"></i></div>
+                        <div class="accordion-content"><p>İş, ayrılan süreye yayılır. Kendine dar bir süre vererek prefrontal korteksini maksimum devirde çalıştır.</p></div>
+                    </div>
+                    <div class="accordion-item">
+                        <div class="accordion-header" onclick="toggleAcc(this)"><span>4. Biyonik Okuma Algoritması</span><i class="fas fa-chevron-down"></i></div>
+                        <div class="accordion-content"><p>Beynimiz kelimenin tamamını okumaz. Biyonik okuma, kelimenin kritik ilk harflerini koyulaştırarak beynin kelimeyi saliseler içinde tamamlamasını sağlar.</p></div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- HIZLI ÇEVİRİ TOOLTIP -->
+    <div id="translationTooltip">
+        <strong id="transWord" style="color: var(--accent); display:block; margin-bottom:0.5rem; font-size: 1.1rem;"></strong>
+        <a id="transLink" href="#" target="_blank" style="color: var(--text-primary); text-decoration: none; font-size: 0.9rem; display: block; margin-bottom: 0.5rem; border-bottom: 1px dashed var(--text-secondary); padding-bottom: 0.5rem;"><i class="fas fa-external-link-alt"></i> Google Çeviri'de Aç</a>
+        <button class="btn btn-secondary btn-sm btn-block" onclick="document.getElementById('translationTooltip').style.display='none'">Kapat</button>
+    </div>
+
+    <!-- ==========================================
+         C. JAVASCRIPT MOTORU
+         ========================================== -->
+    <script>
+// ==========================================
+// 1. EMOJİLİ SÖZLÜK VE TÜRKÇE KARAKTER MOTORU
+// ==========================================
+let DICTIONARY = {};
+
+// JS'nin İ/ı sorununu ve noktalama işaretlerini kesin çözen fonksiyon
+function temizle(metin) {
+    if (!metin) return "";
+    return metin.replace(/İ/g, 'i')
+                .replace(/I/g, 'ı')
+                .toLowerCase()
+                .replace(/[.,!?;:()\[\]"'\-]/g, "") // Tüm noktalamaları siler
+                .trim();
+}
+
+function sözlüğüDüzleştir(veri) {
+    for (let key in veri) {
+        let deger = veri[key];
+        
+        if (typeof deger === "object" && deger !== null) {
+            if (deger.e && deger.t) {
+                let temizKey = temizle(key);
+                // HTML attribute'unu (data-def) bozmamak için çift tırnakları düzeltiyoruz
+                let guvenliTanim = deger.t.replace(/"/g, '&quot;');
+                DICTIONARY[temizKey] = `${guvenliTanim} ${deger.e}`;
+            } else {
+                sözlüğüDüzleştir(deger);
+            }
+        } 
+    }
+}
+
+// emoji.js yüklendiğinde otomatik çalışır
+window.onload = () => {
+    if (typeof EMOJI_DATA !== 'undefined') {
+        sözlüğüDüzleştir(EMOJI_DATA);
+        console.log("Kütüphane Yüklendi! Toplam Terim Sayısı:", Object.keys(DICTIONARY).length);
+    } else {
+        console.error("HATA: EMOJI_DATA bulunamadı!");
+    }
+};
+
+// ==========================================
+// 2. GLOBAL STATE VE AYARLAR
+// ==========================================
+let WORDS = [];
+let PAGES = [];
+const WORDS_PER_PAGE = 150;
+let currentPage = 0;
+let currentRsvpIdx = 0;
+let isPlaying = false;
+let playTimer = null;
+let WPM = 300;
+let CHUNK = 1;
+let CHAR_LIMIT = 20;
+
+function setTheme(t) { document.body.className = t; }
+function switchView(v) {
+    document.getElementById('tabPlain').className = v === 'plain' ? 'view-tab active' : 'view-tab';
+    document.getElementById('tabRSVP').className = v === 'rsvp' ? 'view-tab active' : 'view-tab';
+    document.getElementById('plain-view').style.display = v === 'plain' ? 'block' : 'none';
+    document.getElementById('rsvp-view').style.display = v === 'rsvp' ? 'block' : 'none';
+    document.getElementById('pageLayoutToggle').style.display = v === 'plain' ? 'flex' : 'none';
+}
+function adjWPM(val) { WPM = Math.max(100, Math.min(1000, WPM + val)); document.getElementById('valWPM').innerText = WPM; if(isPlaying){ pause(); play(); } }
+function adjChunk(val) { CHUNK = Math.max(1, Math.min(5, CHUNK + val)); document.getElementById('valChunk').innerText = CHUNK; renderRsvpWord(); }
+function adjLimit(val) { CHAR_LIMIT = Math.max(10, Math.min(40, CHAR_LIMIT + val)); document.getElementById('valLimit').innerText = CHAR_LIMIT; initEngine(); }
+
+document.querySelectorAll('.reactive').forEach(el => {
+    el.addEventListener('change', () => { if(WORDS.length > 0) { renderBook(); renderRsvpWord(); } });
+});
+
+// ==========================================
+// 3. DOSYA YÜKLEME
+// ==========================================
+async function loadDocument(e) {
+    const file = e.target.files[0];
+    if (!file) return;
+    const rawBox = document.getElementById('rawInput');
+    rawBox.value = "Dosya işleniyor, lütfen bekleyin...";
+    
+    if(file.name.endsWith('.txt')) { rawBox.value = await file.text(); } 
+    else if(file.name.endsWith('.docx')) {
+        const reader = new FileReader();
+        reader.onload = async (ev) => { rawBox.value = (await mammoth.extractRawText({arrayBuffer: ev.target.result})).value; };
+        reader.readAsArrayBuffer(file);
+    } 
+    else if(file.name.endsWith('.pdf')) {
+        const reader = new FileReader();
+        reader.onload = async (ev) => {
+            const pdf = await pdfjsLib.getDocument(new Uint8Array(ev.target.result)).promise;
+            let fullText = "";
+            for(let i=1; i<=pdf.numPages; i++) fullText += (await (await pdf.getPage(i)).getTextContent()).items.map(s => s.str).join(" ") + " ";
+            rawBox.value = fullText;
+        };
+        reader.readAsArrayBuffer(file);
+    }
+    else if(file.name.endsWith('.epub')) {
+        const reader = new FileReader();
+        reader.onload = function(e) {
+            var book = ePub(e.target.result);
+            book.ready.then(() => {
+                let textPromises = book.spine.each(item => item.load(book.load.bind(book)).then(doc => doc.body.textContent || ""));
+                Promise.all(textPromises).then(texts => { rawBox.value = texts.join(" "); });
+            });
+        };
+        reader.readAsArrayBuffer(file);
+    }
+}
+
+// ==========================================
+// 4. KELİME BÖLME VE İŞLEME MOTORU
+// ==========================================
+function initEngine() {
+    let raw = document.getElementById('rawInput').value.trim();
+    if(!raw) return;
+    
+    let rawWords = raw.split(/\s+/).filter(w => w.length > 0);
+    WORDS = [];
+    
+    rawWords.forEach(w => {
+        if(w.length <= CHAR_LIMIT) {
+            WORDS.push(w);
+        } else {
+            for(let i=0; i<w.length; i+=CHAR_LIMIT) {
+                let chunk = w.slice(i, i+CHAR_LIMIT);
+                if(i + CHAR_LIMIT < w.length) chunk += "-";
+                WORDS.push(chunk);
+            }
+        }
+    });
+    
+    PAGES = [];
+    for(let i=0; i < WORDS.length; i += WORDS_PER_PAGE) PAGES.push(WORDS.slice(i, i + WORDS_PER_PAGE));
+    
+    currentPage = 0; currentRsvpIdx = 0;
+    renderBook(); renderRsvpWord();
+}
+
+function formatWordHTML(wordStr) {
+    let isBionic = document.getElementById('chkBionic').checked;
+    let bType = document.getElementById('bionicType').value;
+    let isSpritz = document.getElementById('chkSpritz').checked;
+    let isBee = document.getElementById('chkBee').checked;
+    
+    let orpIdx = Math.max(0, Math.floor((wordStr.length - 1) * 0.35));
+    if(wordStr.length === 3) orpIdx = 1;
+
+    let leftHTML = "", orpHTML = "", rightHTML = "";
+
+    for(let i = 0; i < wordStr.length; i++) {
+        let char = wordStr[i];
+        let classes = [];
+        let styles = [];
+
+        if (isBionic) {
+            if (bType === 'ultra') {
+                if(wordStr.length <= 3 || i < 2 || i >= wordStr.length - 2) classes.push('ultra-b');
+            } else if (bType === 'normal') {
+                if(i < Math.ceil(wordStr.length / 2)) classes.push('ultra-b');
+            }
+        }
+
+        if (isBee) {
+            let ratio = wordStr.length > 1 ? i / (wordStr.length - 1) : 0;
+            let r = Math.round(59 + (236 - 59) * ratio);
+            let g = Math.round(130 + (72 - 130) * ratio);
+            let b = Math.round(246 + (153 - 246) * ratio);
+            styles.push(`color: rgb(${r},${g},${b})`);
+        }
+
+        if (isSpritz && i === orpIdx) { classes.push('orp-red'); styles = []; }
+
+        let charStr = (classes.length > 0 || styles.length > 0) ? `<span class="${classes.join(' ')}" style="${styles.join(';')}">${char}</span>` : char;
+
+        if(i < orpIdx) leftHTML += charStr;
+        else if(i === orpIdx) orpHTML = charStr;
+        else rightHTML += charStr;
+    }
+    return { left: leftHTML, orp: orpHTML, right: rightHTML };
+}
+
+// ==========================================
+// 5. SAYFALAMA, KİTAP VE AKILLI 3'LÜ SÖZLÜK EŞLEŞTİRME
+// ==========================================
+function renderBook() {
+    if(PAGES.length === 0) return;
+    let isDouble = document.getElementById('chkDoublePage').checked;
+    let isDict = document.getElementById('chkDict').checked;
+    
+    document.getElementById('bookSpine').style.display = isDouble ? 'block' : 'none';
+    document.getElementById('bookPages').className = isDouble ? "book-pages" : "book-pages single-page";
+
+    function buildPageHTML(wordArray) {
+        if(!wordArray) return "";
+        let html = [];
+        
+        for (let i = 0; i < wordArray.length; i++) {
+            let w = wordArray[i];
+            let clean1 = temizle(w);
+            let defAttr = "";
+
+            if (isDict) {
+                // 3 ve 2 kelimelik devasa terimleri (Örn: "açık hava türbülansı") tarayan ileri algoritma
+                let clean3 = (i < wordArray.length - 2) ? clean1 + " " + temizle(wordArray[i+1]) + " " + temizle(wordArray[i+2]) : "";
+                let clean2 = (i < wordArray.length - 1) ? clean1 + " " + temizle(wordArray[i+1]) : "";
+
+                if (clean3 && DICTIONARY[clean3]) {
+                    defAttr = `data-def="${DICTIONARY[clean3]}"`;
+                } else if (clean2 && DICTIONARY[clean2]) {
+                    defAttr = `data-def="${DICTIONARY[clean2]}"`;
+                } else if (DICTIONARY[clean1]) {
+                    defAttr = `data-def="${DICTIONARY[clean1]}"`;
+                }
+            }
+            
+            let p = formatWordHTML(w);
+            let content = p.left + p.orp + p.right;
+            html.push(`<span class="p-word" ${defAttr}>${content}</span>`);
+        }
+        return html.join(" ");
+    }
+
+    document.getElementById('page-left').innerHTML = buildPageHTML(PAGES[currentPage]);
+    document.getElementById('page-right').innerHTML = isDouble ? buildPageHTML(PAGES[currentPage + 1]) : "";
+
+    let maxPages = isDouble ? Math.ceil(PAGES.length / 2) : PAGES.length;
+    let currentDisplayPage = isDouble ? Math.floor(currentPage / 2) + 1 : currentPage + 1;
+    document.getElementById('page-indicator').innerText = `Sayfa ${currentDisplayPage} / ${maxPages}`;
+}
+
+function turnPage(dir) {
+    let step = document.getElementById('chkDoublePage').checked ? 2 : 1;
+    let newPage = currentPage + (dir * step);
+    if(newPage >= 0 && newPage < PAGES.length) {
+        currentPage = newPage;
+        currentRsvpIdx = currentPage * WORDS_PER_PAGE;
+        renderBook(); renderRsvpWord();
+    }
+}
+
+// ==========================================
+// 6. RSVP OYNATICI
+// ==========================================
+function renderRsvpWord() {
+    if(WORDS.length === 0 || currentRsvpIdx >= WORDS.length) return;
+    
+    let endIdx = Math.min(currentRsvpIdx + CHUNK, WORDS.length);
+    let chunkWords = WORDS.slice(currentRsvpIdx, endIdx);
+    
+    let lHtml = "", cHtml = "", rHtml = "";
+    let isPeri = document.getElementById('chkPeri').checked;
+
+    if (CHUNK === 1) {
+        let p = formatWordHTML(chunkWords[0]);
+        lHtml = p.left; cHtml = p.orp; rHtml = p.right;
+    } else {
+        let mid = Math.floor(chunkWords.length / 2);
+        for(let i=0; i<chunkWords.length; i++) {
+            let p = formatWordHTML(chunkWords[i]);
+            let wordBlock = p.left + p.orp + p.right;
+            
+            if(isPeri && i !== mid) wordBlock = `<span class="peri-word">${wordBlock}</span>`;
+            else wordBlock = `<span>${wordBlock}</span>`;
+
+            if(i < mid) lHtml += wordBlock + "&nbsp;";
+            else if(i === mid) { lHtml += p.left; cHtml = p.orp; rHtml += p.right + "&nbsp;"; }
+            else rHtml += wordBlock + "&nbsp;";
+        }
+    }
+
+    let canvas = document.getElementById('rsvpCanvas');
+    if(document.getElementById('chkFlash').checked && isPlaying) canvas.classList.add('flash-active');
+    else canvas.classList.remove('flash-active');
+    
+    document.getElementById('focusLine').style.display = (CHUNK === 1 && document.getElementById('chkSpritz').checked) ? 'block' : 'none';
+
+    document.getElementById('rsvpWord').innerHTML = `<div class="rsvp-left">${lHtml}</div><div class="rsvp-center">${cHtml}</div><div class="rsvp-right">${rHtml}</div>`;
+    document.getElementById('rsvp-progress').innerText = `${currentRsvpIdx + 1} / ${WORDS.length} Kelime`;
+}
+
+function getDynamicDelay() {
+    let base = (60000 / WPM) * CHUNK;
+    if(!document.getElementById('chkDynamic').checked) return base;
+    let w = WORDS[currentRsvpIdx] || "";
+    let lastChar = w.slice(-1);
+    if (['.', '!', '?'].includes(lastChar)) return base * 2.2;
+    if ([',', ';'].includes(lastChar)) return base * 1.5;
+    if (w.length > 9) return base * 1.3;
+    return base;
+}
+
+function play() {
+    if(WORDS.length === 0 || currentRsvpIdx >= WORDS.length) return;
+    isPlaying = true;
+    document.getElementById('btnPlay').innerHTML = "⏸";
+    
+    function tick() {
+        if(!isPlaying) return;
+        if(currentRsvpIdx >= WORDS.length - 1) { pause(); return; }
+        currentRsvpIdx += CHUNK;
+        renderRsvpWord();
+        
+        let tPage = Math.floor(currentRsvpIdx / WORDS_PER_PAGE);
+        let step = document.getElementById('chkDoublePage').checked ? 2 : 1;
+        tPage = tPage - (tPage % step);
+        if(tPage !== currentPage) { currentPage = tPage; renderBook(); }
+
+        let delay = getDynamicDelay();
+        document.documentElement.style.setProperty('--delay', delay);
+        playTimer = setTimeout(tick, delay);
+    }
+    tick();
+}
+
+function pause() { isPlaying = false; clearTimeout(playTimer); document.getElementById('btnPlay').innerHTML = "▶"; document.getElementById('rsvpCanvas').classList.remove('flash-active'); }
+function togglePlay() { isPlaying ? pause() : play(); }
+function skip(val) { currentRsvpIdx = Math.max(0, Math.min(WORDS.length - 1, currentRsvpIdx + val)); renderRsvpWord(); }
+
+</script>
+</body>
+</html>
