@@ -5,563 +5,971 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <title>Omni Focus Pro V45.0</title>
     
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-    
+    <link rel="manifest" href="manifest.json">
     <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/2.16.105/pdf.min.js"></script>
+    <script>if(typeof pdfjsLib !== 'undefined') { pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/2.16.105/pdf.worker.min.js'; }</script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/mammoth/1.4.21/mammoth.browser.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
     
+    <link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Lora:wght@400;700&family=Inter:wght@400;500;600;700;800&family=Fira+Code:wght@400;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
     <style>
-        /* ==========================================
-           1. RENK PALETİ VE TEMA DEĞİŞKENLERİ
-           ========================================== */
         :root {
-            --bg-primary: #020617;
-            --bg-card: #0f172a;
-            --bg-secondary: #1e293b;
-            --text-primary: #f8fafc;
-            --text-secondary: #94a3b8;
-            --border: #334155;
-            --accent: #3b82f6;
-            --accent-hover: #2563eb;
-            --danger: #ef4444;
-            --success: #10b981;
-            --warning: #f59e0b;
+            --primary-50: #eff6ff; --primary-100: #dbeafe; --primary-200: #bfdbfe; --primary-300: #93c5fd;
+            --primary-400: #60a5fa; --primary-500: #3b82f6; --primary-600: #2563eb; --primary-700: #1d4ed8;
+            --primary-800: #1e40af; --primary-900: #1e3a8a;
+            --success: #10b981; --success-light: #d1fae5; --success-dark: #065f46;
+            --warning: #f59e0b; --warning-light: #fef3c7; --warning-dark: #92400e;
+            --danger: #ef4444; --danger-light: #fee2e2; --danger-dark: #991b1b;
+            --info: #06b6d4; --info-light: #cffafe; --info-dark: #08455e;
+            
+            --bg-primary: #020617; --bg-secondary: #0f172a; --bg-tertiary: #1e293b;
+            --bg-card: #0f172a; --bg-nav: rgba(15, 23, 42, 0.95); --bg-overlay: rgba(0, 0, 0, 0.5);
+            --text-primary: #f8fafc; --text-secondary: #94a3b8; --text-tertiary: #64748b; --text-muted: #475569;
+            --border-primary: #334155; --border-secondary: #1e293b;
+            --accent: #3b82f6; --accent-light: #60a5fa; --accent-dark: #1d4ed8; --accent-glow: rgba(59, 130, 246, 0.3);
+            
+            --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.3); --shadow-md: 0 4px 6px rgba(0, 0, 0, 0.3);
+            --shadow-lg: 0 10px 15px rgba(0, 0, 0, 0.3); --shadow-xl: 0 20px 25px rgba(0, 0, 0, 0.4);
+            
+            --radius-sm: 0.375rem; --radius-md: 0.5rem; --radius-lg: 0.75rem; --radius-xl: 1rem; --radius-full: 9999px;
+            --transition-fast: 150ms ease; --transition-normal: 250ms ease; --transition-slow: 350ms ease;
+            --font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+            --font-mono: 'Fira Code', 'JetBrains Mono', monospace;
+            --nav-height: 64px; --mobile-nav-height: 56px;
         }
 
-        [data-theme="day"] { 
-            --bg-primary: #f8fafc; --bg-card: #ffffff; --bg-secondary: #f1f5f9;
-            --text-primary: #0f172a; --text-secondary: #475569; 
-            --border: #e2e8f0; --accent: #2563eb; --accent-hover: #1d4ed8;
+        [data-theme="day"] {
+            --bg-primary: #f8fafc; --bg-secondary: #f1f5f9; --bg-tertiary: #e2e8f0; --bg-card: #ffffff;
+            --bg-nav: rgba(255, 255, 255, 0.95); --text-primary: #0f172a; --text-secondary: #475569;
+            --text-tertiary: #64748b; --text-muted: #94a3b8; --border-primary: #e2e8f0; --border-secondary: #cbd5e1;
+            --accent: #2563eb; --accent-light: #3b82f6; --accent-dark: #1d4ed8; --accent-glow: rgba(37, 99, 235, 0.2);
         }
+
+        [data-theme="sepia"] {
+            --bg-primary: #fdf6e3; --bg-secondary: #f5e9d3; --bg-tertiary: #e8d5b7; --bg-card: #fdf6e3;
+            --bg-nav: rgba(238, 232, 213, 0.95); --text-primary: #433422; --text-secondary: #654e38;
+            --text-tertiary: #837b67; --text-muted: #a1937c; --border-primary: #d2c5a7; --border-secondary: #c5b391;
+            --accent: #d97706; --accent-light: #f59e0b; --accent-dark: #b45309; --accent-glow: rgba(217, 119, 6, 0.2);
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        html { font-size: 16px; scroll-behavior: smooth; }
+        body { font-family: var(--font-family); background: var(--bg-primary); color: var(--text-primary); min-height: 100vh; display: flex; flex-direction: column; overflow: hidden; transition: background var(--transition-normal), color var(--transition-normal); line-height: 1.6; }
         
-        [data-theme="sepia"] { 
-            --bg-primary: #fdf6e3; --bg-card: #f5e9d3; --bg-secondary: #ede0c8;
-            --text-primary: #433422; --text-secondary: #654e38; 
-            --border: #d2c5a7; --accent: #d97706; --accent-hover: #b45309;
-        }
+        @media (max-width: 768px) { body { overflow: auto; } #main-content { flex: 1; overflow-y: auto; } }
+        ::-webkit-scrollbar { width: 8px; height: 8px; }
+        ::-webkit-scrollbar-track { background: var(--bg-secondary); }
+        ::-webkit-scrollbar-thumb { background: var(--border-primary); border-radius: var(--radius-full); }
+        ::-webkit-scrollbar-thumb:hover { background: var(--accent); }
+        ::selection { background: var(--accent); color: white; }
+        :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 
-        [data-theme="contrast"] { 
-            --bg-primary: #000000; --bg-card: #000000; --bg-secondary: #111111;
-            --text-primary: #ffffff; --text-secondary: #ffff00; 
-            --border: #ffffff; --accent: #00ff00; --accent-hover: #00cc00;
-            --danger: #ff0000; --success: #00ff00; --warning: #ff00ff;
-        }
+        body.zen-mode #top-nav, body.zen-mode #mobile-nav { display: none !important; }
+        body.zen-mode #main-content { padding: 2rem; max-width: 800px; margin: 0 auto; width: 100%; }
 
-        /* ==========================================
-           2. TEMEL AYARLAR VE LAYOUT
-           ========================================== */
-        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif; }
-        body { background: var(--bg-primary); color: var(--text-primary); padding: 0; transition: background 0.3s, color 0.3s; line-height: 1.6; }
-        .container { padding: 2rem; max-width: 1300px; margin: 0 auto; display: flex; flex-direction: column; gap: 1.5rem; }
-        
-        /* HEADER & TABS */
-        .top-nav { display: flex; justify-content: space-between; align-items: center; background: var(--bg-card); padding: 1rem 2rem; border-bottom: 1px solid var(--border); position: sticky; top: 0; z-index: 100; box-shadow: 0 4px 6px -1px rgba(0,0,0,0.1); }
-        .logo { font-size: 1.25rem; font-weight: 900; color: var(--accent); display: flex; align-items: center; gap: 0.5rem; letter-spacing: 1px; }
-        .version-badge { font-size: 0.7rem; background: var(--bg-primary); padding: 0.2rem 0.5rem; border-radius: 4px; border: 1px solid var(--border); color: var(--text-secondary); }
-        .theme-select { padding: 0.5rem; border-radius: 6px; background: var(--bg-primary); border: 1px solid var(--border); color: var(--text-primary); outline: none; cursor: pointer; font-weight: 600; transition: all 0.2s; }
-        
-        .nav-tabs { display: flex; flex-wrap: wrap; gap: 0.5rem; background: var(--bg-card); padding: 1rem 2rem; border-bottom: 1px solid var(--border); justify-content: center; }
-        .nav-tab { background: var(--bg-primary); color: var(--text-secondary); border: 1px solid var(--border); padding: 0.6rem 1.2rem; border-radius: 8px; cursor: pointer; font-weight: 600; font-size: 0.9rem; display: flex; align-items: center; gap: 0.5rem; transition: all 0.2s ease; outline: none; }
-        .nav-tab:hover { color: var(--text-primary); border-color: var(--accent); }
-        .nav-tab.active { background: var(--accent); color: white; border-color: var(--accent); box-shadow: 0 4px 12px rgba(59, 130, 246, 0.3); }
+        .zen-escape { display: none; position: fixed; top: 1rem; right: 1rem; z-index: 10000; background: var(--bg-card); border: 1px solid var(--border-primary); color: var(--text-primary); padding: 0.75rem 1.25rem; border-radius: var(--radius-md); font-weight: 600; cursor: pointer; box-shadow: var(--shadow-lg); transition: all var(--transition-fast); }
+        .zen-escape:hover { background: var(--accent); color: white; border-color: var(--accent); }
+        body.zen-mode .zen-escape { display: block; }
 
-        .tab-panel { display: none; flex-direction: column; gap: 1.5rem; animation: fadeIn 0.3s ease; }
+        #top-nav { position: sticky; top: 0; height: var(--nav-height); display: flex; align-items: center; justify-content: space-between; padding: 0 2rem; background: var(--bg-nav); border-bottom: 1px solid var(--border-primary); z-index: 1000; backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); flex-shrink: 0; }
+        .nav-left { display: flex; align-items: center; gap: 1rem; }
+        .logo { display: flex; align-items: center; gap: 0.5rem; }
+        .logo h1 { font-size: 1.25rem; font-weight: 800; background: linear-gradient(135deg, var(--accent), var(--accent-light)); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; letter-spacing: 0.5px; }
+        .version-badge { font-size: 0.65rem; padding: 0.25rem 0.6rem; background: var(--bg-tertiary); border: 1px solid var(--border-primary); border-radius: var(--radius-full); color: var(--text-secondary); font-weight: 600; text-transform: uppercase; letter-spacing: 0.5px; }
+
+        .nav-tabs { display: flex; gap: 0.25rem; background: var(--bg-secondary); padding: 0.25rem; border-radius: var(--radius-lg); border: 1px solid var(--border-primary); }
+        .nav-tab { display: flex; align-items: center; gap: 0.35rem; padding: 0.5rem 1rem; background: transparent; border: none; color: var(--text-secondary); font-size: 0.8rem; font-weight: 600; cursor: pointer; border-radius: var(--radius-md); transition: all var(--transition-fast); white-space: nowrap; }
+        .nav-tab:hover { color: var(--text-primary); background: var(--bg-tertiary); }
+        .nav-tab.active { background: var(--accent); color: white; box-shadow: 0 2px 8px var(--accent-glow); }
+        .nav-tab .icon { font-size: 1rem; }
+
+        .nav-tools { display: flex; align-items: center; gap: 0.5rem; }
+        .tool-select { padding: 0.5rem 0.75rem; background: var(--bg-secondary); border: 1px solid var(--border-primary); border-radius: var(--radius-md); color: var(--text-primary); font-size: 0.8rem; font-weight: 500; cursor: pointer; outline: none; transition: all var(--transition-fast); min-width: 120px; }
+        .tool-select:hover, .tool-select:focus { border-color: var(--accent); background: var(--bg-tertiary); }
+
+        .btn-zen { display: flex; align-items: center; gap: 0.35rem; padding: 0.5rem 1rem; background: var(--accent); color: white; border: none; border-radius: var(--radius-md); font-size: 0.8rem; font-weight: 600; cursor: pointer; transition: all var(--transition-fast); }
+        .btn-zen:hover { background: var(--accent-dark); transform: translateY(-1px); box-shadow: 0 4px 12px var(--accent-glow); }
+
+        #main-content { flex: 1; display: flex; flex-direction: column; overflow-y: auto; padding: 2rem; background: var(--bg-primary); }
+        .tab-panel { display: none; flex-direction: column; gap: 1.5rem; max-width: 1400px; margin: 0 auto; width: 100%; padding-bottom: 2rem; animation: fadeIn 0.3s ease-out; }
         .tab-panel.active { display: flex; }
-        @keyframes fadeIn { from { opacity: 0; transform: translateY(5px); } to { opacity: 1; transform: translateY(0); } }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
 
-        /* KARTLAR VE GENEL BİLEŞENLER */
-        .card { background: var(--bg-card); border: 1px solid var(--border); border-radius: 12px; padding: 1.5rem; box-shadow: 0 4px 6px -1px rgba(0,0,0,0.1); }
-        .card-title { font-size: 1.1rem; color: var(--accent); margin-bottom: 1rem; display: flex; align-items: center; gap: 0.5rem; border-bottom: 1px solid var(--border); padding-bottom: 0.5rem; }
+        .card { background: var(--bg-card); border: 1px solid var(--border-primary); border-radius: var(--radius-lg); padding: 1.5rem; box-shadow: var(--shadow-sm); transition: all var(--transition-normal); }
+        .card:hover { box-shadow: var(--shadow-md); border-color: var(--accent); }
+        .card-title { font-size: 0.9rem; font-weight: 700; color: var(--accent); margin-bottom: 1.25rem; text-transform: uppercase; letter-spacing: 0.5px; display: flex; align-items: center; gap: 0.5rem; padding-bottom: 0.75rem; border-bottom: 1px solid var(--border-primary); }
+
+        .btn { display: inline-flex; align-items: center; justify-content: center; gap: 0.5rem; padding: 0.75rem 1.25rem; background: var(--bg-secondary); border: 1px solid var(--border-primary); color: var(--text-primary); font-size: 0.85rem; font-weight: 600; border-radius: var(--radius-md); cursor: pointer; transition: all var(--transition-fast); white-space: nowrap; }
+        .btn:hover { background: var(--bg-tertiary); border-color: var(--accent); color: var(--accent); }
+        .btn-primary { background: var(--accent); color: white; border: none; box-shadow: 0 2px 8px var(--accent-glow); }
+        .btn-primary:hover { background: var(--accent-dark); transform: translateY(-1px); box-shadow: 0 4px 12px var(--accent-glow); }
+        .btn-secondary { background: var(--bg-tertiary); border-color: var(--border-secondary); }
+        .btn-danger { background: var(--danger); color: white; border: none; }
+        .btn-danger:hover { background: var(--danger-dark); }
+        .btn-success { background: var(--success); color: white; border: none; }
+        .btn-success:hover { background: var(--success-dark); }
+        .btn-sm { padding: 0.5rem 0.75rem; font-size: 0.75rem; }
+        .btn-lg { padding: 1rem 1.5rem; font-size: 1rem; }
+        .btn-block { width: 100%; }
+        .btn-group { display: flex; gap: 0.5rem; flex-wrap: wrap; }
+
+        .text-input, .text-area { width: 100%; padding: 0.75rem 1rem; background: var(--bg-secondary); border: 1px solid var(--border-primary); border-radius: var(--radius-md); color: var(--text-primary); font-size: 0.9rem; font-family: inherit; outline: none; transition: all var(--transition-fast); }
+        .text-input:focus, .text-area:focus { border-color: var(--accent); box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1); }
+        .text-area { resize: vertical; min-height: 80px; }
+        .file-input { display: none; }
+
+        .action-row { display: flex; align-items: center; justify-content: space-between; padding: 0.75rem 0; border-bottom: 1px solid var(--border-primary); }
+        .action-row:last-child { border-bottom: none; }
+        .action-info { flex: 1; display: flex; flex-direction: column; gap: 0.15rem; }
+        .action-title { font-size: 0.85rem; font-weight: 600; color: var(--text-primary); }
+        .action-desc { font-size: 0.75rem; color: var(--text-secondary); font-weight: 400; }
+
+        .num-group { display: flex; align-items: center; background: var(--bg-secondary); border: 1px solid var(--border-primary); border-radius: var(--radius-md); overflow: hidden; }
+        .num-btn { padding: 0.5rem 0.75rem; background: transparent; border: none; color: var(--text-secondary); font-weight: 700; cursor: pointer; transition: all var(--transition-fast); min-width: 32px; }
+        .num-btn:hover { background: var(--bg-tertiary); color: var(--accent); }
+        .num-val { width: 72px; min-width: 72px; text-align: center; padding: 0.5rem; background: transparent; border: none; border-left: 1px solid var(--border-primary); border-right: 1px solid var(--border-primary); color: var(--accent); font-weight: 800; font-size: 0.9rem; outline: none; }
+
+        .cb-label { display: flex; align-items: center; gap: 0.5rem; padding: 0.5rem 0.75rem; cursor: pointer; border-radius: var(--radius-md); transition: all var(--transition-fast); font-size: 0.85rem; font-weight: 500; color: var(--text-primary); }
+        .cb-label:hover { background: var(--bg-tertiary); }
+        .cb-label input[type="checkbox"], .cb-label input[type="radio"] { width: 18px; height: 18px; accent-color: var(--accent); cursor: pointer; flex-shrink: 0; }
+
+        .segmented-control { display: flex; background: var(--bg-secondary); border: 1px solid var(--border-primary); border-radius: var(--radius-full); padding: 0.25rem; margin-bottom: 1rem; }
+        .seg-btn { flex: 1; padding: 0.5rem 1.25rem; background: transparent; border: none; color: var(--text-secondary); font-size: 0.85rem; font-weight: 600; cursor: pointer; border-radius: var(--radius-full); transition: all var(--transition-fast); }
+        .seg-btn:hover { color: var(--text-primary); }
+        .seg-btn.active { background: var(--accent); color: white; }
+
+        .filter-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 0.75rem; margin-top: 1rem; padding-top: 1rem; border-top: 1px solid var(--border-primary); }
+
+        .rsvp-container { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 1.5rem; margin-bottom: 1.5rem; }
+        .rsvp-canvas { background: var(--bg-secondary); border: 1px solid var(--border-primary); border-radius: var(--radius-lg); height: 300px; display: flex; flex-direction: column; justify-content: center; align-items: center; position: relative; overflow: hidden; box-shadow: inset 0 0 30px rgba(0, 0, 0, 0.1); }
+        .rsvp-center-line { position: absolute; top: 0; bottom: 0; left: 50%; width: 2px; background: linear-gradient(to bottom, transparent, var(--danger), transparent); z-index: 1; display: none; }
+        .juxtapoz-grid { display: grid; grid-template-columns: 1fr auto 1fr; width: 100%; align-items: center; gap: 1.5rem; z-index: 10; padding: 0 2rem; }
+        .word-side { font-size: 2rem; color: var(--text-muted); opacity: 0.3; filter: blur(0.5px); white-space: nowrap; overflow: hidden; text-overflow: clip; transition: all var(--transition-normal); }
+        .word-side.left { text-align: right; direction: rtl; mask-image: linear-gradient(to right, transparent, black 80%); -webkit-mask-image: linear-gradient(to right, transparent, black 80%); }
+        .word-side.right { text-align: left; mask-image: linear-gradient(to left, transparent, black 80%); -webkit-mask-image: linear-gradient(to left, transparent, black 80%); }
+        #rsvpWordSlot { font-size: 5rem; font-weight: 900; text-align: center; white-space: nowrap; flex-shrink: 0; transition: all var(--transition-fast); min-height: 80px; display: flex; align-items: center; justify-content: center; }
+
+        .text-canvas { display: none; background: var(--bg-card); border: 1px solid var(--border-primary); border-radius: var(--radius-lg); flex-grow: 1; overflow-y: auto; padding: 2rem; font-size: 1.15rem; line-height: 1.9; text-align: justify; min-height: 400px; }
         
-        .btn { padding: 0.75rem 1.25rem; background: var(--accent); color: white; border: none; border-radius: 8px; cursor: pointer; font-weight: 600; transition: all 0.2s; display: inline-flex; align-items: center; justify-content: center; gap: 0.5rem; outline: none; }
-        .btn:hover { background: var(--accent-hover); transform: translateY(-1px); }
-        .btn-secondary { background: var(--bg-secondary); color: var(--text-primary); border: 1px solid var(--border); }
-        .btn-secondary:hover { border-color: var(--accent); color: var(--accent); }
-        .btn-danger { background: var(--danger); color: white; }
-        .btn-danger:hover { opacity: 0.9; }
-        .btn-block { width: 100%; display: flex; }
-        .btn-sm { padding: 0.5rem 0.75rem; font-size: 0.85rem; }
+        .b-bold { font-weight: 900 !important; color: var(--text-primary) !important; opacity: 1 !important; }
+        .beeline-word { -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; }
+        .flash-blink { opacity: 0.4; animation: blink 0.3s ease; }
+        @keyframes blink { 0%, 100% { opacity: 1; } 50% { opacity: 0.3; } }
 
-        .input-group { display: flex; gap: 1rem; margin-bottom: 1rem; }
-        .text-input, .select-input { flex: 1; padding: 0.75rem 1rem; background: var(--bg-secondary); border: 1px solid var(--border); color: var(--text-primary); border-radius: 8px; outline: none; transition: border 0.2s; font-size: 0.9rem; }
-        .text-input:focus, .select-input:focus { border-color: var(--accent); }
-        textarea.text-input { resize: vertical; min-height: 120px; line-height: 1.5; }
+        .read-progress-bg { width: 100%; height: 4px; background: var(--bg-tertiary); border-radius: var(--radius-full); overflow: hidden; margin-top: 1rem; }
+        .read-progress-fill { height: 100%; background: linear-gradient(90deg, var(--accent), var(--accent-light), var(--accent)); background-size: 200% 100%; width: 0%; transition: width var(--transition-slow); animation: progressShine 2s linear infinite; }
+        @keyframes progressShine { 0% { background-position: 200% 0; } 100% { background-position: -200% 0; } }
 
-        /* RSVP Okuyucu */
-        .reader-canvas { background: var(--bg-secondary); border: 1px solid var(--border); border-radius: 12px; height: 300px; display: flex; align-items: center; justify-content: center; margin-bottom: 1rem; position: relative; box-shadow: inset 0 4px 20px rgba(0,0,0,0.2); }
-        .reader-word { font-size: 4rem; font-weight: 500; text-align: center; }
-        .b-bold { font-weight: 900; color: var(--accent); } 
-        .progress-bar { height: 8px; background: var(--bg-secondary); width: 100%; border-radius: 4px; overflow: hidden; border: 1px solid var(--border); margin-bottom: 1rem; }
-        .progress-fill { height: 100%; background: var(--accent); width: 0%; transition: width 0.1s linear; }
+        .timer-container { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 1.5rem; }
+        .timer-card { text-align: center; }
+        .timer-display { font-family: var(--font-mono); font-size: 5rem; font-weight: 900; margin: 1rem 0; color: var(--text-primary); line-height: 1; letter-spacing: -0.05em; }
+        .timer-badge { display: inline-block; padding: 0.5rem 1rem; background: var(--bg-secondary); border: 1px solid var(--border-primary); border-radius: var(--radius-full); font-size: 0.75rem; font-weight: 700; color: var(--text-secondary); text-transform: uppercase; letter-spacing: 0.1em; margin-bottom: 1.5rem; }
+        .timer-badge.work { background: rgba(59, 130, 246, 0.1); border-color: var(--accent); color: var(--accent); }
+        .timer-badge.break { background: rgba(16, 185, 129, 0.1); border-color: var(--success); color: var(--success); }
+        .timer-controls { display: flex; justify-content: center; gap: 1rem; }
 
-        /* Görev Matrisi */
-        .tasks-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
-        .task-quadrant { background: var(--bg-secondary); border: 1px solid var(--border); border-radius: 8px; padding: 1rem; min-height: 150px;}
-        .q1 .card-title { color: var(--danger); border-color: var(--danger); } 
-        .q2 .card-title { color: var(--success); border-color: var(--success); } 
-        .q3 .card-title { color: var(--warning); border-color: var(--warning); } 
-        .q4 .card-title { color: var(--text-secondary); border-color: var(--border); } 
-        .task-item { display: flex; align-items: center; gap: 0.75rem; background: var(--bg-card); padding: 0.75rem; border: 1px solid var(--border); border-radius: 6px; margin-bottom: 0.5rem; transition: border 0.2s; }
-        .task-item:hover { border-color: var(--accent); }
+        .tasks-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 1rem; }
+        .task-quadrant { background: var(--bg-secondary); border: 1px solid var(--border-primary); border-radius: var(--radius-md); padding: 1rem; }
+        .task-quadrant-header { font-size: 0.8rem; font-weight: 800; padding-bottom: 0.5rem; margin-bottom: 0.75rem; border-bottom: 2px solid; text-transform: uppercase; letter-spacing: 0.5px; }
+        .task-quadrant.q1 .task-quadrant-header { color: var(--danger); border-color: var(--danger); }
+        .task-quadrant.q2 .task-quadrant-header { color: var(--success); border-color: var(--success); }
+        .task-quadrant.q3 .task-quadrant-header { color: var(--warning); border-color: var(--warning); }
+        .task-quadrant.q4 .task-quadrant-header { color: var(--text-muted); border-color: var(--border-primary); }
+        .task-item { display: flex; align-items: center; gap: 0.75rem; padding: 0.75rem; background: var(--bg-card); border: 1px solid var(--border-primary); border-radius: var(--radius-md); margin-bottom: 0.5rem; transition: all var(--transition-fast); }
+        .task-item.completed { opacity: 0.6; }
+        .task-item.completed .task-text { text-decoration: line-through; }
+        .task-checkbox { width: 18px; height: 18px; accent-color: var(--accent); cursor: pointer; flex-shrink: 0; }
+        .task-text { flex: 1; font-size: 0.85rem; color: var(--text-primary); word-break: break-word; }
+        .task-delete { background: none; border: none; color: var(--danger); cursor: pointer; padding: 0.25rem; font-size: 0.85rem; opacity: 0.6; transition: all var(--transition-fast); }
+        .task-delete:hover { opacity: 1; color: var(--danger-dark); }
         
-        /* Zamanlayıcılar */
-        .timers-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem; }
-        .timer-display { font-size: 4.5rem; font-weight: 900; text-align: center; margin: 1rem 0; font-variant-numeric: tabular-nums; letter-spacing: -2px; }
-        .badge { display: inline-block; padding: 0.3rem 1rem; border-radius: 999px; font-size: 0.85rem; font-weight: bold; text-transform: uppercase; letter-spacing: 1px; }
-        .badge.work { background: rgba(59, 130, 246, 0.15); color: var(--accent); border: 1px solid var(--accent); }
-        .badge.break { background: rgba(16, 185, 129, 0.15); color: var(--success); border: 1px solid var(--success); }
+        .anti-task-item { display: flex; align-items: center; justify-content: space-between; padding: 0.75rem 1rem; background: rgba(239, 68, 68, 0.05); border: 1px solid rgba(239, 68, 68, 0.2); border-radius: var(--radius-md); margin-bottom: 0.5rem; transition: all var(--transition-fast); }
+        .anti-task-text { font-size: 0.85rem; color: var(--danger); font-weight: 500; }
 
-        /* Hafıza Oyunları */
-        .schulte-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; max-width: 350px; margin: 1.5rem auto; }
-        .schulte-btn { aspect-ratio: 1; font-size: 1.5rem; font-weight: bold; background: var(--bg-secondary); border: 1px solid var(--border); color: var(--text-primary); cursor: pointer; border-radius: 8px; transition: all 0.1s; }
-        .schulte-btn:hover { background: var(--accent); color: white; border-color: var(--accent); }
-        .three-cols { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 1.5rem; }
+        .audio-settings { background: var(--bg-secondary); border: 1px solid var(--border-primary); border-radius: var(--radius-lg); padding: 1.5rem; margin-bottom: 1.5rem; }
+        .audio-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 1rem; }
+        .audio-category { margin-bottom: 1.5rem; }
+        .audio-category-title { font-size: 0.85rem; font-weight: 800; color: var(--accent); text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 1rem; padding-bottom: 0.5rem; border-bottom: 1px solid var(--border-primary); }
+        .audio-item { display: flex; align-items: center; justify-content: space-between; padding: 0.75rem; background: var(--bg-card); border: 1px solid var(--border-primary); border-radius: var(--radius-md); margin-bottom: 0.5rem; cursor: pointer; transition: all var(--transition-fast); }
+        .audio-item:hover { border-color: var(--accent); background: rgba(59, 130, 246, 0.05); }
+        .audio-item.active { background: var(--accent); border-color: var(--accent); color: white; }
+        .audio-info { flex: 1; }
+        .audio-title { font-size: 0.9rem; font-weight: 700; color: var(--text-primary); }
+        .audio-desc { font-size: 0.75rem; color: var(--text-secondary); margin-top: 0.15rem; }
+        .play-btn { width: 36px; height: 36px; border-radius: var(--radius-full); background: var(--bg-secondary); border: 1px solid var(--border-primary); color: var(--text-primary); font-size: 0.85rem; display: flex; align-items: center; justify-content: center; }
 
-        @media (max-width: 900px) {
-            .tasks-grid, .timers-grid, .three-cols { grid-template-columns: 1fr; }
+        .visualizer { display: none; width: 100%; height: 100px; background: var(--bg-secondary); border: 1px solid var(--border-primary); border-radius: var(--radius-lg); margin-top: 1rem; overflow: hidden; }
+        .visualizer.active { display: block; }
+        .visualizer-canvas { width: 100%; height: 100%; }
+        
+        .memory-games { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 1.5rem; }
+        .memory-card { text-align: center; }
+        .schulte-board { display: grid; grid-template-columns: repeat(5, 1fr); gap: 4px; margin: 1.5rem auto; max-width: 300px; }
+        .s-btn { aspect-ratio: 1; font-size: 1.25rem; font-weight: 800; background: var(--bg-secondary); border: 1px solid var(--border-primary); color: var(--text-primary); cursor: pointer; border-radius: var(--radius-md); transition: all var(--transition-fast); }
+        .s-btn:hover { background: var(--accent); color: white; border-color: var(--accent); }
+        .s-btn.found { background: var(--success); color: white; border-color: var(--success); }
+        .s-btn.error { background: var(--danger); color: white; border-color: var(--danger); animation: shake 0.3s ease; }
+        @keyframes shake { 0%, 100% { transform: translateX(0); } 25% { transform: translateX(-5px); } 75% { transform: translateX(5px); } }
+
+        .memory-board { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin: 1.5rem auto; max-width: 220px; }
+        .m-tile { aspect-ratio: 1; background: var(--bg-secondary); border: 2px solid var(--border-primary); border-radius: var(--radius-md); cursor: pointer; transition: all var(--transition-fast); }
+        .m-tile:hover { border-color: var(--accent); transform: scale(1.05); }
+        .m-tile.flash { background: var(--accent); box-shadow: 0 0 20px var(--accent-glow); border-color: var(--accent); }
+        .m-tile.correct { background: var(--success); border-color: var(--success); }
+        .m-tile.wrong { background: var(--danger); border-color: var(--danger); animation: shake 0.3s ease; }
+
+        .metronome-dot { width: 70px; height: 70px; border-radius: var(--radius-full); background: var(--bg-secondary); border: 3px solid var(--border-primary); margin: 1.5rem auto; transition: all var(--transition-fast); }
+        .metronome-dot.active { background: var(--accent); border-color: var(--accent); transform: scale(1.15); box-shadow: 0 0 25px var(--accent-glow); }
+
+        .library-search { margin-bottom: 1.5rem; }
+        .accordion { display: flex; flex-direction: column; gap: 0.75rem; }
+        .accordion-item { border: 1px solid var(--border-primary); border-radius: var(--radius-lg); overflow: hidden; background: var(--bg-card); transition: all var(--transition-normal); }
+        .accordion-header { padding: 1rem 1.25rem; font-weight: 700; cursor: pointer; display: flex; justify-content: space-between; align-items: center; color: var(--text-primary); font-size: 0.95rem; transition: all var(--transition-fast); }
+        .accordion-header:hover { background: var(--bg-secondary); }
+        .accordion-item.open .accordion-content { max-height: 2000px; padding: 1.25rem; border-top: 1px solid var(--border-primary); }
+        .accordion-content { max-height: 0; overflow: hidden; padding: 0 1.25rem; background: var(--bg-secondary); transition: all var(--transition-normal); font-size: 0.9rem; color: var(--text-secondary); line-height: 1.7; }
+
+        .mobile-bottom-nav { display: none; }
+        @media (max-width: 992px) {
+            #top-nav .nav-tabs { display: none; }
+            #main-content { padding: 1rem; padding-bottom: calc(var(--mobile-nav-height) + 1rem); }
+            #rsvpWordSlot { font-size: 2.5rem; }
+            .mobile-bottom-nav { display: flex; position: fixed; bottom: 0; left: 0; right: 0; height: var(--mobile-nav-height); background: var(--bg-nav); border-top: 1px solid var(--border-primary); z-index: 9999; padding: 0 0.5rem; gap: 0.25rem; overflow-x: auto; backdrop-filter: blur(15px); -webkit-backdrop-filter: blur(15px); }
+            .m-nav-btn { flex: 1; min-width: 50px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 0.25rem; padding: 0.5rem; background: transparent; border: none; color: var(--text-secondary); font-size: 0.6rem; font-weight: 700; cursor: pointer; border-radius: var(--radius-md); transition: all var(--transition-fast); }
+            .m-nav-btn.active { color: var(--accent); background: rgba(59, 130, 246, 0.1); }
+            .tasks-grid { grid-template-columns: 1fr; }
         }
+        @media (max-width: 768px) { .audio-grid, .memory-games { grid-template-columns: 1fr; } }
+        
+        .notification { position: fixed; top: 1rem; right: 1rem; z-index: 10001; padding: 1rem 1.5rem; background: var(--bg-card); border: 1px solid var(--border-primary); border-radius: var(--radius-lg); box-shadow: var(--shadow-xl); font-size: 0.85rem; color: var(--text-primary); transform: translateX(120%); opacity: 0; transition: all var(--transition-normal); }
+        .notification.show { transform: translateX(0); opacity: 1; }
+        .notification.success { border-left: 4px solid var(--success); }
+        .notification.error { border-left: 4px solid var(--danger); }
     </style>
 </head>
 <body>
+    <button class="zen-escape" onclick="OmniTheme.toggleZen()">
+        <i class="fas fa-times"></i> Zen Çık (ESC)
+    </button>
 
-    <header class="top-nav" role="banner">
-        <div class="logo">
-            <i class="fas fa-brain"></i> OMNI FOCUS PRO 
-            <span class="version-badge">V45.0 Master</span>
+    <header id="top-nav">
+        <div class="nav-left">
+            <div class="logo">
+                <h1>OMNI FOCUS PRO</h1>
+                <span class="version-badge">V45.0 Master</span>
+            </div>
         </div>
-        <div style="display: flex; gap: 1rem; align-items: center;">
-            <select id="themeSelector" class="theme-select" onchange="OmniTheme.changeTheme(this.value)">
-                <option value="night">🌙 Gece</option>
+        <div class="nav-tabs">
+            <button class="nav-tab active" onclick="OmniTheme.switchTab('rsvp')"><i class="fas fa-play-circle icon"></i><span>Okuyucu</span></button>
+            <button class="nav-tab" onclick="OmniTheme.switchTab('pomo')"><i class="fas fa-clock icon"></i><span>Zaman</span></button>
+            <button class="nav-tab" onclick="OmniTheme.switchTab('tasks')"><i class="fas fa-tasks icon"></i><span>Görev</span></button>
+            <button class="nav-tab" onclick="OmniTheme.switchTab('audio')"><i class="fas fa-headphones-alt icon"></i><span>Ses</span></button>
+            <button class="nav-tab" onclick="OmniTheme.switchTab('memory')"><i class="fas fa-brain icon"></i><span>Hafıza</span></button>
+            <button class="nav-tab" onclick="OmniTheme.switchTab('notes')"><i class="fas fa-sticky-note icon"></i><span>Notlar</span></button>
+            <button class="nav-tab" onclick="OmniTheme.switchTab('guide')"><i class="fas fa-book icon"></i><span>Kitaplık</span></button>
+        </div>
+        <div class="nav-tools">
+            <button class="btn btn-secondary btn-sm" onclick="OmniSync.exportData()" title="Verileri Yedekle"><i class="fas fa-download"></i></button>
+            <button class="btn btn-secondary btn-sm" onclick="document.getElementById('importFile').click()" title="Yedekten Geri Yükle"><i class="fas fa-upload"></i></button>
+            <input type="file" id="importFile" style="display: none;" accept=".json" onchange="OmniSync.importData(event)">
+            
+            <select class="tool-select" id="fontSelect" onchange="OmniTheme.changeFont(this.value)">
+                <option value="'Inter', sans-serif" selected>🔤 Modern</option>
+                <option value="'Lora', serif">📜 Kitap</option>
+                <option value="'Atkinson Hyperlegible', sans-serif">👁️ Disleksi</option>
+                <option value="'Fira Code', monospace">💻 Kod</option>
+            </select>
+            <select class="tool-select" id="themeSelect" onchange="OmniTheme.changeTheme(this.value)">
+                <option value="night" selected>🌙 Gece</option>
                 <option value="day">☀️ Gündüz</option>
                 <option value="sepia">📜 Sepya</option>
-                <option value="contrast">👁️ Yüksek Kontrast</option>
             </select>
+            <button class="btn-zen" onclick="OmniTheme.toggleZen()"><i class="fas fa-meditation"></i> Zen</button>
         </div>
     </header>
 
-    <nav class="nav-tabs" role="navigation">
-        <button class="nav-tab active" onclick="switchTab('rsvp')"><i class="fas fa-play-circle"></i> Okuyucu</button>
-        <button class="nav-tab" onclick="switchTab('pomo')"><i class="fas fa-clock"></i> Zaman</button>
-        <button class="nav-tab" onclick="switchTab('tasks')"><i class="fas fa-tasks"></i> Görev</button>
-        <button class="nav-tab" onclick="switchTab('audio')"><i class="fas fa-headphones-alt"></i> Ses Odası</button>
-        <button class="nav-tab" onclick="switchTab('memory')"><i class="fas fa-brain"></i> Hafıza & Notlar</button>
-    </nav>
-
-    <main class="container" role="main">
-
-        <section class="tab-panel active" id="panel-rsvp">
-            <div class="card">
-                <h2 class="card-title"><i class="fas fa-book-open"></i> Biyonik Hızlı Okuyucu (RSVP)</h2>
-                
-                <div class="input-group" style="margin-bottom: 0.5rem;">
-                    <textarea id="readerInput" class="text-input" placeholder="Metni buraya yapıştırın veya dosya seçin..."></textarea>
-                </div>
-                
-                <div style="display: flex; gap: 0.5rem; margin-bottom: 1.5rem; flex-wrap: wrap;">
-                    <input type="file" id="fileUploader" style="display: none;" accept=".txt,.pdf,.docx" onchange="loadDocument(event)">
-                    <button class="btn btn-secondary btn-sm" onclick="document.getElementById('fileUploader').click()"><i class="fas fa-folder-open"></i> Dosya Seç (.pdf, .docx, .txt)</button>
-                    <button class="btn btn-secondary btn-sm" onclick="document.getElementById('readerInput').value = ''"><i class="fas fa-eraser"></i> Temizle</button>
-                </div>
-                
-                <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem; margin-bottom: 1rem;">
-                    <div style="display: flex; gap: 0.5rem;">
-                        <button class="btn" style="background: var(--success);" onclick="OmniReader.processText()"><i class="fas fa-cogs"></i> Metni İşle</button>
-                    </div>
-                    <div style="display: flex; align-items: center; gap: 0.5rem;">
-                        <label for="inpWpm" style="font-size: 0.9rem; color: var(--text-secondary); font-weight: bold;">Hız (WPM):</label>
-                        <input type="number" id="inpWpm" value="350" class="text-input" style="width: 80px; padding: 0.5rem;">
-                    </div>
-                </div>
-
-                <div class="reader-canvas" id="viewRsvp">
-                    <div class="reader-word" id="readerDisplay">HAZIR</div>
-                </div>
-                
-                <div class="progress-bar"><div class="progress-fill" id="readerProgress"></div></div>
-                
-                <div style="display: flex; gap: 0.5rem; justify-content: center; margin-top: 1.5rem;">
-                    <button class="btn" id="btnReaderPlay" onclick="OmniReader.toggle()"><i class="fas fa-play"></i> Başlat</button>
-                    <button class="btn btn-danger" onclick="OmniReader.reset()"><i class="fas fa-stop"></i> Sıfırla</button>
-                </div>
-            </div>
-        </section>
-
-        <section class="tab-panel" id="panel-pomo">
-            <div class="timers-grid">
+    <main id="main-content">
+        <!-- 1. RSVP READER TAB -->
+        <div class="tab-panel active" id="panel-rsvp">
+            <div class="rsvp-container">
                 <div class="card">
-                    <h2 class="card-title"><i class="fas fa-tomato"></i> Pomodoro Motoru</h2>
-                    <div style="text-align: center; margin-top: 0.5rem;">
-                        <span id="pomoBadge" class="badge work">Çalışma Evresi</span>
+                    <div class="card-title"><i class="fas fa-file-import"></i> Metin Kaynağı</div>
+                    <textarea id="rawInput" class="text-area" placeholder="Metni buraya yapıştırın veya dosya yükleyin... (PDF, DOCX, TXT desteklenir)"></textarea>
+                    <div class="btn-group" style="margin-top: 1rem;">
+                        <input type="file" id="fileUploader" class="file-input" accept=".txt,.md,.pdf,.docx" onchange="OmniReader.handleFile(event)">
+                        <button class="btn btn-secondary" onclick="document.getElementById('fileUploader').click()"><i class="fas fa-folder-open"></i> Dosya Seç</button>
+                        <button class="btn btn-secondary" onclick="document.getElementById('rawInput').value = ''"><i class="fas fa-trash"></i> Temizle</button>
+                        <button class="btn btn-primary btn-block" onclick="OmniReader.processText()"><i class="fas fa-rocket"></i> İşle</button>
                     </div>
-                    <div class="timer-display" id="pomoDisplay">25:00</div>
+                </div>
 
-                    <div style="display: flex; gap: 0.5rem; justify-content: center; margin-bottom: 1.5rem;">
-                        <button class="btn" id="btnPomo" onclick="OmniTimers.togglePomo()"><i class="fas fa-play"></i> Başlat</button>
-                        <button class="btn btn-danger" onclick="OmniTimers.resetPomo()"><i class="fas fa-stop"></i> Sıfırla</button>
+                <div class="card">
+                    <div class="card-title"><i class="fas fa-cog"></i> Okuyucu Ayarları</div>
+                    <div class="action-row">
+                        <div class="action-info"><div class="action-title">Okuma Hızı (WPM)</div></div>
+                        <div class="num-group">
+                            <button class="num-btn" onclick="OmniReader.adjWpm(-25)">-</button>
+                            <input type="number" id="cfgWpm" class="num-val" value="350" onchange="OmniReader.updateVars()">
+                            <button class="num-btn" onclick="OmniReader.adjWpm(25)">+</button>
+                        </div>
                     </div>
-
-                    <div class="input-group">
-                        <div style="flex:1;">
-                            <label style="font-size:0.8rem; font-weight:bold; display:block;">Çalışma (Dk)</label>
-                            <input type="number" id="cfgWork" class="text-input" value="25" onchange="OmniTimers.resetPomo()">
+                    <div class="action-row">
+                        <div class="action-info"><div class="action-title">Kelime Grubu</div></div>
+                        <div class="num-group">
+                            <button class="num-btn" onclick="OmniReader.adjChunk(-1)">-</button>
+                            <input type="number" id="cfgChunk" class="num-val" value="1" onchange="OmniReader.updateVars()">
+                            <button class="num-btn" onclick="OmniReader.adjChunk(1)">+</button>
                         </div>
-                        <div style="flex:1;">
-                            <label style="font-size:0.8rem; font-weight:bold; display:block;">Mola (Dk)</label>
-                            <input type="number" id="cfgBreak" class="text-input" value="5" onchange="OmniTimers.resetPomo()">
+                    </div>
+                    <div class="action-row">
+                        <div class="action-info"><div class="action-title">Maks. Harf Sınırı</div></div>
+                        <div class="num-group">
+                            <button class="num-btn" onclick="OmniReader.adjMaxChar(-5)">-</button>
+                            <input type="number" id="cfgMaxChar" class="num-val" value="25" onchange="OmniReader.updateVars()">
+                            <button class="num-btn" onclick="OmniReader.adjMaxChar(5)">+</button>
                         </div>
+                    </div>
+                    <div class="filter-grid">
+                        <label class="cb-label"><input type="checkbox" id="chkJuxtapoz" checked onchange="OmniReader.renderWord()"><span>👁️ Çevresel Görüş</span></label>
+                        <label class="cb-label"><input type="checkbox" id="chkSpritz" checked onchange="OmniReader.renderWord()"><span>🎯 Spritz Optik</span></label>
+                        <label class="cb-label"><input type="checkbox" id="chkBionic" checked onchange="OmniReader.renderWord()"><span>🧠 Biyonik Okuma</span></label>
+                        <label class="cb-label"><input type="checkbox" id="chkBionicUltra" onchange="OmniReader.renderWord()"><span>🧠💎 Biyonik Ultra</span></label>
+                        <label class="cb-label"><input type="checkbox" id="chkBeeLine" checked onchange="OmniReader.renderWord()"><span>🌈 BeeLine Renk</span></label>
+                        <label class="cb-label"><input type="checkbox" id="chkBlink" onchange="OmniReader.renderWord()"><span>⚡ Flaş Okuma</span></label>
+                        <label class="cb-label"><input type="checkbox" id="chkPacing" checked><span>⏱️ Dinamik Duraklama</span></label>
                     </div>
                 </div>
             </div>
-        </section>
 
-        <section class="tab-panel" id="panel-tasks">
+            <div class="segmented-control">
+                <button class="seg-btn active" id="btnViewRsvp" onclick="OmniReader.switchView('rsvp')"><i class="fas fa-eye"></i> Hızlı Okuma</button>
+                <button class="seg-btn" id="btnViewText" onclick="OmniReader.switchView('text')"><i class="fas fa-align-justify"></i> Düz Metin</button>
+            </div>
+
+            <div class="rsvp-canvas" id="viewRsvp">
+                <div class="rsvp-center-line" id="spritzLine"></div>
+                <div class="juxtapoz-grid">
+                    <div class="word-side left" id="rsvpPrevWord"></div>
+                    <div id="rsvpWordSlot">HAZIR</div>
+                    <div class="word-side right" id="rsvpNextWord"></div>
+                </div>
+            </div>
+            
+            <div class="text-canvas" id="viewText"><p style="color: var(--text-secondary); text-align: center; padding: 2rem;">Metni işledikten sonra burada görünecektir.</p></div>
+
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-top: 1rem;">
+                <div style="font-size: 0.85rem; color: var(--text-secondary);" id="progText">0 / 0 Kelime</div>
+            </div>
+            <div class="read-progress-bg"><div class="read-progress-fill" id="readProg"></div></div>
+
+            <div class="btn-group" style="margin-top: 1rem;">
+                <button class="btn btn-primary" id="btnTts" onclick="OmniReader.toggleTTS()" title="Sesli Oku"><i class="fas fa-volume-up"></i></button>
+                <button class="btn btn-secondary" onclick="OmniReader.seek(-15)"><i class="fas fa-backward"></i></button>
+                <button class="btn btn-primary btn-block" id="btnPlay" onclick="OmniReader.toggle()"><i class="fas fa-play"></i> Başlat</button>
+                <button class="btn btn-secondary" onclick="OmniReader.seek(15)"><i class="fas fa-forward"></i></button>
+            </div>
+        </div>
+
+        <!-- 2. POMODORO & TIMER TAB -->
+        <div class="tab-panel" id="panel-pomo">
+            <div class="timer-container">
+                <div class="card timer-card">
+                    <div class="card-title"><i class="fas fa-tomato"></i> Pomodoro Motoru</div>
+                    <div class="timer-display" id="timerDisplay">25:00</div>
+                    <div class="timer-badge work" id="timerModeBadge">Çalışma Evresi</div>
+                    <div class="action-row">
+                        <div class="action-info"><div class="action-title">Çalışma Süresi (dk)</div></div>
+                        <div class="num-group"><button class="num-btn" onclick="OmniTimers.adjTimer('w', -5)">-</button><input type="number" id="cfgWork" class="num-val" value="25" onchange="OmniTimers.resetPomo()"><button class="num-btn" onclick="OmniTimers.adjTimer('w', 5)">+</button></div>
+                    </div>
+                    <div class="action-row">
+                        <div class="action-info"><div class="action-title">Mola Süresi (dk)</div></div>
+                        <div class="num-group"><button class="num-btn" onclick="OmniTimers.adjTimer('b', -1)">-</button><input type="number" id="cfgBreak" class="num-val" value="5" onchange="OmniTimers.resetPomo()"><button class="num-btn" onclick="OmniTimers.adjTimer('b', 1)">+</button></div>
+                    </div>
+                    <div class="timer-controls">
+                        <button class="btn btn-primary btn-lg" id="btnTimerStart" onclick="OmniTimers.togglePomo()"><i class="fas fa-play"></i> Başlat</button>
+                        <button class="btn btn-danger btn-lg" onclick="OmniTimers.resetPomo()"><i class="fas fa-stop"></i> Sıfırla</button>
+                    </div>
+                </div>
+
+                <div class="card timer-card">
+                    <div class="card-title"><i class="fas fa-stopwatch"></i> Serbest Kronometre</div>
+                    <div class="timer-display" id="swDisplay" style="font-size: 3.5rem;">00:00:00</div>
+                    <div class="timer-controls">
+                        <button class="btn btn-primary btn-lg" id="btnSw" onclick="OmniTimers.toggleSw()"><i class="fas fa-play"></i> Başlat</button>
+                        <button class="btn btn-danger btn-lg" onclick="OmniTimers.resetSw()"><i class="fas fa-stop"></i> Sıfırla</button>
+                        <button class="btn btn-secondary btn-lg" onclick="OmniTimers.recordLap()"><i class="fas fa-flag"></i> Tur</button>
+                    </div>
+                    <div id="lapTimes" style="margin-top: 1rem; max-height: 150px; overflow-y: auto;"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 3. TASKS TAB -->
+        <div class="tab-panel" id="panel-tasks">
             <div class="card">
-                <h2 class="card-title"><i class="fas fa-tasks"></i> Eisenhower Matrisi</h2>
-                <div class="input-group">
-                    <input type="text" id="taskInput" class="text-input" placeholder="Buraya bir görev yaz...">
-                    <select id="taskQuad" class="select-input" style="flex: 0.5;">
-                        <option value="q1">1. YAP (Acil & Önemli)</option>
-                        <option value="q2">2. PLANLA (Önemli)</option>
-                        <option value="q3">3. DEVRET (Acil)</option>
-                        <option value="q4">4. SİL (Gereksiz)</option>
+                <div class="card-title"><i class="fas fa-tasks"></i> Eisenhower Matrisi</div>
+                <div style="display: flex; gap: 0.75rem; margin-bottom: 1.5rem; flex-wrap: wrap;">
+                    <input type="text" id="taskInput" class="text-input" style="flex: 1;" placeholder="Zihnini boşalt, görev gir..." onkeypress="if(event.key==='Enter') OmniTasks.add()">
+                    <select id="taskQuad" class="tool-select" style="width: auto;">
+                        <option value="q1">1. Acil & Önemli (YAP)</option>
+                        <option value="q2">2. Önemli (PLANLA)</option>
+                        <option value="q3">3. Acil (DEVRET)</option>
+                        <option value="q4">4. Gereksiz (SİL)</option>
                     </select>
-                    <button class="btn" onclick="OmniTasks.add()"><i class="fas fa-plus"></i> Ekle</button>
+                    <button class="btn btn-primary" onclick="OmniTasks.add()"><i class="fas fa-plus"></i> Ekle</button>
                 </div>
                 <div class="tasks-grid">
-                    <div class="task-quadrant q1"><h3 class="card-title">1. YAP</h3><div id="mq1"></div></div>
-                    <div class="task-quadrant q2"><h3 class="card-title">2. PLANLA</h3><div id="mq2"></div></div>
-                    <div class="task-quadrant q3"><h3 class="card-title">3. DEVRET</h3><div id="mq3"></div></div>
-                    <div class="task-quadrant q4"><h3 class="card-title">4. SİL</h3><div id="mq4"></div></div>
+                    <div class="task-quadrant q1"><div class="task-quadrant-header">1. YAP</div><div id="mq1"></div></div>
+                    <div class="task-quadrant q2"><div class="task-quadrant-header">2. PLANLA</div><div id="mq2"></div></div>
+                    <div class="task-quadrant q3"><div class="task-quadrant-header">3. DEVRET</div><div id="mq3"></div></div>
+                    <div class="task-quadrant q4"><div class="task-quadrant-header">4. SİL</div><div id="mq4"></div></div>
                 </div>
             </div>
-        </section>
 
-        <section class="tab-panel" id="panel-audio">
+            <div class="card anti-tasks">
+                <div class="card-title" style="color: var(--danger);"><i class="fas fa-ban"></i> Anti-Görev Listesi</div>
+                <p style="font-size: 0.85rem; color: var(--text-secondary); margin-bottom: 1rem;">Bugün kesinlikle yapılmayacak şeyleri yazın</p>
+                <div style="display: flex; gap: 0.75rem; margin-bottom: 1rem;">
+                    <input type="text" id="antiInput" class="text-input" style="flex: 1;" placeholder="Asla yapılmayacak..." onkeypress="if(event.key==='Enter') OmniTasks.addAnti()">
+                    <button class="btn btn-danger" onclick="OmniTasks.addAnti()"><i class="fas fa-prohibited"></i> Yasakla</button>
+                </div>
+                <div id="mAnti"></div>
+            </div>
+        </div>
+
+        <!-- 4. AUDIO TAB -->
+        <div class="tab-panel" id="panel-audio">
             <div class="card">
-                <h2 class="card-title"><i class="fas fa-headphones-alt"></i> Binaural Ses Odası (Odak)</h2>
-                <p style="font-size: 0.85rem; color: var(--text-secondary); margin-bottom: 1.5rem;">⚠️ Lütfen kulaklık takın.</p>
-                <div style="display: flex; gap: 1rem; align-items: center; flex-wrap: wrap;">
-                    <button class="btn" id="btnAudio" onclick="OmniAudio.toggle()" style="flex: 2; padding: 1rem; font-size: 1.1rem;">
-                        <i class="fas fa-play"></i> Sesi Başlat (Alpha Dalgaları)
-                    </button>
-                </div>
-            </div>
-        </section>
-
-        <section class="tab-panel" id="panel-memory">
-            <div class="three-cols">
-                <div class="card">
-                    <h2 class="card-title"><i class="fas fa-eye"></i> Schulte Tablosu</h2>
-                    <div style="text-align: center; margin-top: 1rem;">
-                        <button class="btn btn-sm" onclick="OmniMemory.initSchulte()"><i class="fas fa-play"></i> Tabloyu Başlat</button>
+                <div class="card-title"><i class="fas fa-headphones-alt"></i> Gelişmiş Binaural Beat Ses Odası</div>
+                <div class="audio-settings">
+                    <div style="font-size: 0.9rem; font-weight: 700; color: var(--accent); margin-bottom: 1rem;">Binaural Beat Ayarları</div>
+                    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 1rem; margin-bottom: 1rem;">
+                        <div>
+                            <div class="action-row" style="border:none; padding:0.5rem 0;"><div class="action-info"><div class="action-title">Sol Frekans (Hz)</div></div><div class="num-group"><button class="num-btn" onclick="OmniAudio.adjBase(-10)">-</button><input type="number" id="cfgBaseFreq" class="num-val" value="300" onchange="OmniAudio.updateSettings()"><button class="num-btn" onclick="OmniAudio.adjBase(10)">+</button></div></div>
+                            <div class="action-row" style="border:none; padding:0.5rem 0;"><div class="action-info"><div class="action-title">Hedef Frekans (Hz)</div></div><div class="num-group"><button class="num-btn" onclick="OmniAudio.adjTarget(-1)">-</button><input type="number" id="cfgTargetFreq" class="num-val" value="10" onchange="OmniAudio.updateSettings()"><button class="num-btn" onclick="OmniAudio.adjTarget(1)">+</button></div></div>
+                        </div>
+                        <div>
+                            <div class="action-row" style="border:none; padding:0.5rem 0;">
+                                <div class="action-info"><div class="action-title">Ses Türü</div></div>
+                                <select id="waveType" class="tool-select" onchange="OmniAudio.updateSettings()"><option value="sine">Sinüs</option><option value="square">Kare</option><option value="triangle">Üçgen</option></select>
+                            </div>
+                            <div class="action-row" style="border:none; padding:0.5rem 0;"><div class="action-info"><div class="action-title">Ses Seviyesi</div></div><div class="num-group"><button class="num-btn" onclick="OmniAudio.adjVol(-10)">-</button><input type="number" id="cfgVolume" class="num-val" value="50" onchange="OmniAudio.updateSettings()"><button class="num-btn" onclick="OmniAudio.adjVol(10)">+</button></div></div>
+                        </div>
                     </div>
-                    <div class="schulte-grid" id="schulteBoard"></div>
+                    <div style="display: flex; gap: 0.75rem; flex-wrap: wrap; margin-top: 1rem;">
+                        <label class="cb-label"><input type="checkbox" id="chkPanning" checked onchange="OmniAudio.updateSettings()"><span>🎯 Stereo Panning</span></label>
+                        <label class="cb-label"><input type="checkbox" id="chkIsochronic" onchange="OmniAudio.updateSettings()"><span>🔊 İzokronik Mod</span></label>
+                        <label class="cb-label"><input type="checkbox" id="chkFreqGen" onchange="OmniAudio.toggleFreqGenUI()"><span>🎚️ Frekans Jeneratörü</span></label>
+                        <label class="cb-label"><input type="checkbox" id="chkFadeIn" checked onchange="OmniAudio.updateSettings()"><span>🌅 Yumuşak Başlangıç</span></label>
+                        <label class="cb-label"><input type="checkbox" id="chkVisualizer" onchange="OmniAudio.toggleVisualizer()"><span>📊 Görselleştirici</span></label>
+                    </div>
                 </div>
 
-                <div class="card">
-                    <h2 class="card-title"><i class="fas fa-sticky-note"></i> Hızlı Notlar</h2>
-                    <textarea id="notesArea" class="text-input" placeholder="Aklına gelenleri hemen buraya yaz..."></textarea>
+                <div id="freqGenSection" style="display: none; margin-bottom: 1.5rem; padding: 1rem; background: var(--bg-secondary); border: 1px solid var(--border-primary); border-radius: var(--radius-md);">
+                    <div class="card-title" style="margin-bottom: 1rem;"><i class="fas fa-sliders-h"></i> Frekans Jeneratörü</div>
+                    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 1rem;">
+                        <div class="action-row" style="border:none;"><div class="action-info"><div class="action-title">Sol Frekans</div></div><input type="number" id="freqGenLeft" class="num-val" value="300"></div>
+                        <div class="action-row" style="border:none;"><div class="action-info"><div class="action-title">Sağ Frekans</div></div><input type="number" id="freqGenRight" class="num-val" value="310"></div>
+                    </div>
                     <div style="display: flex; gap: 0.5rem; margin-top: 1rem;">
-                        <button class="btn btn-danger btn-block" onclick="document.getElementById('notesArea').value=''"><i class="fas fa-trash"></i> Temizle</button>
+                        <select id="freqGenWaveType" class="tool-select" style="flex: 1;"><option value="sine">Sinüs</option><option value="square">Kare</option></select>
+                        <button class="btn btn-primary" onclick="OmniAudio.playFreqGen()" style="flex: 1;"><i class="fas fa-play"></i> Oynat</button>
+                        <button class="btn btn-danger" onclick="OmniAudio.stopFreqGen()" style="flex: 1;"><i class="fas fa-stop"></i> Durdur</button>
+                    </div>
+                </div>
+
+                <label style="display: block; margin-bottom: 1.5rem; padding: 1rem; background: var(--bg-secondary); border: 1px solid var(--border-primary); border-radius: var(--radius-md); font-weight: 600;">
+                    <input type="checkbox" id="chkMasterAudio" checked> 🎵 Tüm Binaural Beat'leri Aç/Kapat
+                </label>
+
+                <div class="audio-grid">
+                    <div class="audio-category">
+                        <div class="audio-category-title">🧠 Beyin Dalgaları</div>
+                        <div class="audio-item" onclick="OmniAudio.toggleBinaural('gamma', 300, 340, this)"><div class="audio-info"><div class="audio-title">Gamma (40Hz)</div><div class="audio-desc">Ağır Kodlama</div></div><button class="play-btn">▶</button></div>
+                        <div class="audio-item" onclick="OmniAudio.toggleBinaural('beta', 300, 315, this)"><div class="audio-info"><div class="audio-title">Beta (15Hz)</div><div class="audio-desc">Odak</div></div><button class="play-btn">▶</button></div>
+                        <div class="audio-item" onclick="OmniAudio.toggleBinaural('alpha', 300, 310, this)"><div class="audio-info"><div class="audio-title">Alpha (10Hz)</div><div class="audio-desc">Hızlı Okuma</div></div><button class="play-btn">▶</button></div>
+                        <div class="audio-item" onclick="OmniAudio.toggleBinaural('theta', 200, 206, this)"><div class="audio-info"><div class="audio-title">Theta (6Hz)</div><div class="audio-desc">Yaratıcılık</div></div><button class="play-btn">▶</button></div>
+                    </div>
+                    <div class="audio-category">
+                        <div class="audio-category-title">✨ Şifa (Solfeggio)</div>
+                        <div class="audio-item" onclick="OmniAudio.toggleBinaural('schumann', 100, 107.83, this)"><div class="audio-info"><div class="audio-title">Schumann (7.83Hz)</div><div class="audio-desc">Topraklanma</div></div><button class="play-btn">▶</button></div>
+                        <div class="audio-item" onclick="OmniAudio.toggleBinaural('432', 427, 437, this)"><div class="audio-info"><div class="audio-title">Solfeggio (432Hz)</div><div class="audio-desc">Dinginlik</div></div><button class="play-btn">▶</button></div>
+                        <div class="audio-item" onclick="OmniAudio.toggleBinaural('528', 523, 533, this)"><div class="audio-info"><div class="audio-title">Solfeggio (528Hz)</div><div class="audio-desc">DNA Onarımı</div></div><button class="play-btn">▶</button></div>
+                    </div>
+                    <div class="audio-category">
+                        <div class="audio-category-title">🤎 Gürültü Maskeleme</div>
+                        <div class="audio-item" onclick="OmniAudio.toggleNoise('brown', this)"><div class="audio-info"><div class="audio-title">Brown Noise</div><div class="audio-desc">Uğultu (Odak)</div></div><button class="play-btn">▶</button></div>
+                        <div class="audio-item" onclick="OmniAudio.toggleNoise('pink', this)"><div class="audio-info"><div class="audio-title">Pink Noise</div><div class="audio-desc">Şelale Sesi</div></div><button class="play-btn">▶</button></div>
+                        <div class="audio-item" onclick="OmniAudio.toggleNoise('white', this)"><div class="audio-info"><div class="audio-title">White Noise</div><div class="audio-desc">Statik</div></div><button class="play-btn">▶</button></div>
+                    </div>
+                </div>
+
+                <div class="visualizer" id="audioVisualizer"><canvas class="visualizer-canvas" id="visualizerCanvas"></canvas></div>
+            </div>
+        </div>
+
+        <!-- 5. MEMORY GAMES TAB -->
+        <div class="tab-panel" id="panel-memory">
+            <div class="memory-games">
+                <div class="card memory-card">
+                    <div class="card-title"><i class="fas fa-eye"></i> Schulte Tablosu</div>
+                    <p style="font-size: 0.85rem; color: var(--text-secondary); margin-bottom: 1.5rem;">Çevresel görüşünüzle sırayla 1'den 25'e kadar bulun.</p>
+                    <button class="btn btn-primary btn-block" onclick="OmniMemory.initSchulte()"><i class="fas fa-play"></i> Başlat</button>
+                    <div class="schulte-board" id="schulteBoard"></div>
+                    <div id="schulteResult" style="color: var(--success); font-weight:bold; margin-top: 1rem;"></div>
+                </div>
+
+                <div class="card memory-card">
+                    <div class="card-title"><i class="fas fa-memory"></i> Nöral RAM Matrisi</div>
+                    <p style="font-size: 0.85rem; color: var(--text-secondary); margin-bottom: 1.5rem;">Yanan kutuların sırasını akılda tutun. Seviye <span id="memLvl">1</span></p>
+                    <button class="btn btn-primary btn-block" id="btnMemStart" onclick="OmniMemory.startMatrix()"><i class="fas fa-play"></i> Başlat</button>
+                    <div class="memory-board" id="memBoard"></div>
+                    <div id="memResult" style="font-weight:bold; margin-top: 1rem;"></div>
+                </div>
+
+                <div class="card memory-card">
+                    <div class="card-title"><i class="fas fa-metronome"></i> Fiziksel Kitap Metronomu</div>
+                    <div class="num-group" style="justify-content:center; margin-bottom:1rem;">
+                        <button class="num-btn" onclick="OmniMemory.adjBpm(-5)">-</button>
+                        <input type="number" id="cfgBpm" class="num-val" value="60">
+                        <button class="num-btn" onclick="OmniMemory.adjBpm(5)">+</button>
+                    </div>
+                    <div class="metronome-dot" id="metroDot"></div>
+                    <button class="btn btn-primary btn-block" id="btnMetro" onclick="OmniMemory.toggleMetro()"><i class="fas fa-play"></i> Başlat</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- 6. ANALYTICS & HABITS -->
+        <section class="tab-panel" id="panel-analytics">
+            <div class="card" style="margin-bottom: 1.5rem;">
+                <h2 class="card-title"><i class="fas fa-chart-pie"></i> Pomodoro Analitiği</h2>
+                <div class="analytics-grid">
+                    <div class="stat-box"><div class="stat-value" id="statFocusTime">0<span style="font-size:1.2rem;">dk</span></div><div class="stat-label">Bugün Odaklanma</div></div>
+                    <div class="stat-box"><div class="stat-value" id="statPomoCount">0</div><div class="stat-label">Tamamlanan Seans</div></div>
+                </div>
+            </div>
+            <div class="card">
+                <h2 class="card-title"><i class="fas fa-calendar-check"></i> Zinciri Kırma (Alışkanlıklar)</h2>
+                <div class="input-group">
+                    <input type="text" id="habitInput" class="text-input" placeholder="Yeni alışkanlık (Örn: Her gün 20 sayfa)" onkeypress="if(event.key==='Enter') OmniHabits.add()">
+                    <button class="btn" onclick="OmniHabits.add()"><i class="fas fa-plus"></i> Ekle</button>
+                </div>
+                <div id="habitsList"></div>
+            </div>
+        </section>
+
+        <!-- 7. NOTES TAB -->
+        <div class="tab-panel" id="panel-notes">
+            <div class="card">
+                <div class="card-title"><i class="fas fa-sticky-note"></i> Hızlı Not Alma</div>
+                <textarea id="notesInput" class="text-area" placeholder="Notlarınızı buraya yazın..." oninput="OmniNotes.save()"></textarea>
+                <div class="btn-group" style="margin-top:1rem;">
+                    <button class="btn btn-secondary" onclick="OmniNotes.clear()"><i class="fas fa-trash"></i> Temizle</button>
+                    <button class="btn btn-primary" onclick="OmniNotes.export()"><i class="fas fa-download"></i> İndir</button>
+                </div>
+            </div>
+            <div class="card" style="margin-top: 1rem;">
+                <div class="card-title"><i class="fas fa-lightbulb"></i> Kelime Ezberleme</div>
+                <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 1rem;">
+                    <div>
+                        <div class="action-row" style="border: none;"><input type="text" id="vocabTr" class="text-input" placeholder="Türkçe" onkeypress="if(event.key==='Enter') OmniVocab.add()"></div>
+                        <div class="action-row" style="border: none;"><input type="text" id="vocabEn" class="text-input" placeholder="İngilizce" onkeypress="if(event.key==='Enter') OmniVocab.add()"></div>
+                        <button class="btn btn-primary btn-block" onclick="OmniVocab.add()"><i class="fas fa-plus"></i> Ekle</button>
+                    </div>
+                    <div>
+                        <div id="vocabList" style="max-height: 150px; overflow-y: auto; border: 1px solid var(--border-primary); border-radius: 6px; padding: 0.5rem; background: var(--bg-secondary);"></div>
+                        <div class="btn-group" style="margin-top: 0.5rem;">
+                            <button class="btn btn-warning btn-sm" onclick="OmniVocab.test()"><i class="fas fa-question"></i> Quiz Başlat</button>
+                            <button class="btn btn-danger btn-sm" onclick="OmniVocab.clear()"><i class="fas fa-trash"></i> Temizle</button>
+                        </div>
                     </div>
                 </div>
             </div>
-        </section>
+        </div>
+
+        <!-- 8. GUIDE TAB -->
+        <div class="tab-panel" id="panel-guide">
+            <div class="card">
+                <div class="card-title"><i class="fas fa-book-open"></i> Kütüphane & İlkeler</div>
+                <input type="text" class="text-input" id="libSearch" placeholder="🔍 Kütüphanede Ara..." oninput="Library.search()" style="margin-bottom: 1rem;">
+                <div class="accordion" id="lib-content">
+                    <div class="accordion-item"><div class="accordion-header" onclick="Library.toggle(this)"><span>1. Kurbağayı Ye</span></div><div class="accordion-content"><p>Günün en zor işini sabah hallet.</p></div></div>
+                    <div class="accordion-item"><div class="accordion-header" onclick="Library.toggle(this)"><span>2. İki Dakika Kuralı</span></div><div class="accordion-content"><p>Görev 2 dakikadan kısaysa hemen yap.</p></div></div>
+                    <div class="accordion-item"><div class="accordion-header" onclick="Library.toggle(this)"><span>3. Parkinson Yasası</span></div><div class="accordion-content"><p>İş ayrılan süreye yayılır.</p></div></div>
+                </div>
+            </div>
+        </div>
+
     </main>
 
+    <!-- MOBILE NAV -->
+    <div class="mobile-bottom-nav" id="mobile-nav">
+        <button class="m-nav-btn active" onclick="OmniTheme.switchTab('rsvp')"><i class="fas fa-play-circle"></i></button>
+        <button class="m-nav-btn" onclick="OmniTheme.switchTab('pomo')"><i class="fas fa-clock"></i></button>
+        <button class="m-nav-btn" onclick="OmniTheme.switchTab('tasks')"><i class="fas fa-tasks"></i></button>
+        <button class="m-nav-btn" onclick="OmniTheme.switchTab('audio')"><i class="fas fa-headphones-alt"></i></button>
+        <button class="m-nav-btn" onclick="OmniTheme.switchTab('memory')"><i class="fas fa-brain"></i></button>
+    </div>
+
+    <!-- SCRIPTS -->
     <script>
-        // PDF.js Worker (GitHub Pages için şart)
-        if(typeof pdfjsLib !== 'undefined') {
-            pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/2.16.105/pdf.worker.min.js';
-        }
+        const escapeHTML = str => str.replace(/[&<>'"]/g, tag => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', "'": '&#39;', '"': '&quot;' }[tag] || tag));
+        function showNotification(msg, type='info') { alert(msg); } // Basic override
 
-        // ==========================================
-        // 1. ARAYÜZ (SEKME & TEMA) KONTROLLERİ
-        // ==========================================
-        function switchTab(tabId) {
-            document.querySelectorAll('.nav-tab').forEach(t => t.classList.remove('active'));
-            document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
-            event.currentTarget.classList.add('active');
-            document.getElementById('panel-' + tabId).classList.add('active');
-        }
+        // --- 1. OMNISTORE ---
+        const OmniStore = {
+            data: { tasks:{q1:[],q2:[],q3:[],q4:[]}, anti:[], notes:"", vocab:[], habits:[], stats:{pomoCount:0, focusTime:0} },
+            load: function() { const local = localStorage.getItem('omni_focus_pro_data'); if(local) this.data = JSON.parse(local); },
+            save: function() { localStorage.setItem('omni_focus_pro_data', JSON.stringify(this.data)); }
+        };
 
+        // --- 2. OMNITHEME ---
         const OmniTheme = {
-            changeTheme: function(val) {
-                document.documentElement.setAttribute('data-theme', val);
-            }
+            switchTab: function(tabId) {
+                document.querySelectorAll('.nav-tab, .m-nav-btn').forEach(t => t.classList.remove('active'));
+                document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+                event.currentTarget.classList.add('active');
+                document.getElementById('panel-' + tabId).classList.add('active');
+            },
+            changeTheme: function(val) { document.documentElement.setAttribute('data-theme', val); },
+            changeFont: function(val) { document.documentElement.style.setProperty('--font-family', val); },
+            toggleZen: function() { document.body.classList.toggle('zen-mode'); window.scrollTo({top:0}); }
         };
 
-        // ==========================================
-        // 2. DOSYA YÜKLEME MOTORU (.txt, .docx, .pdf)
-        // ==========================================
-        async function loadDocument(e) {
-            const file = e.target.files[0];
-            if (!file) return;
-            
-            const readerInput = document.getElementById('readerInput');
-            readerInput.value = "Dosya işleniyor, lütfen bekleyin...";
-            const ext = file.name.split('.').pop().toLowerCase();
-
-            try {
-                if (ext === 'txt') {
-                    readerInput.value = await file.text();
-                } else if (ext === 'docx') {
-                    const arrayBuffer = await file.arrayBuffer();
-                    const result = await mammoth.extractRawText({ arrayBuffer: arrayBuffer });
-                    readerInput.value = result.value;
-                } else if (ext === 'pdf') {
-                    const arrayBuffer = await file.arrayBuffer();
-                    const pdf = await pdfjsLib.getDocument({ data: arrayBuffer }).promise;
-                    let fullText = "";
-                    for (let i = 1; i <= pdf.numPages; i++) {
-                        const page = await pdf.getPage(i);
-                        const textContent = await page.getTextContent();
-                        fullText += textContent.items.map(s => s.str).join(" ") + " ";
-                    }
-                    readerInput.value = fullText;
-                } else {
-                    alert("Desteklenmeyen format!");
-                    readerInput.value = "";
-                }
-            } catch (error) {
-                alert("Dosya okunamadı. Hata: " + error.message);
-                readerInput.value = "";
-            }
-            e.target.value = ''; // Inputu sıfırla
-        }
-
-        // ==========================================
-        // 3. RSVP OKUYUCU BEYNİ
-        // ==========================================
+        // --- 3. OMNIREADER (ADVANCED) ---
         const OmniReader = {
-            words: [],
-            currentIndex: 0,
-            intervalId: null,
-            isPlaying: false,
-
-            processText: function() {
-                const text = document.getElementById('readerInput').value.trim();
-                if (!text) return alert('Lütfen işlenecek bir metin girin!');
-                
-                // Metni kelimelere böl (boşluklara ve satır atlamalarına göre)
-                this.words = text.split(/\s+/).filter(w => w.length > 0);
-                this.currentIndex = 0;
-                
-                document.getElementById('readerDisplay').innerHTML = this.formatBionic(this.words[0]);
-                this.updateProgress();
-            },
-
-            formatBionic: function(word) {
-                if (!word) return "";
-                let boldLen = Math.ceil(word.length / 2);
-                return `<span class="b-bold">${word.substring(0, boldLen)}</span>${word.substring(boldLen)}`;
-            },
-
-            updateProgress: function() {
-                if(this.words.length === 0) return;
-                const percent = ((this.currentIndex + 1) / this.words.length) * 100;
-                document.getElementById('readerProgress').style.width = percent + '%';
-            },
-
-            toggle: function() {
-                if (this.words.length === 0) return alert('Önce metni işleyin!');
-                if (this.currentIndex >= this.words.length) this.currentIndex = 0;
-
-                const btn = document.getElementById('btnReaderPlay');
-                if (this.isPlaying) {
-                    clearInterval(this.intervalId);
-                    this.isPlaying = false;
-                    btn.innerHTML = '<i class="fas fa-play"></i> Başlat';
-                } else {
-                    const wpm = parseInt(document.getElementById('inpWpm').value) || 300;
-                    const delay = (60 / wpm) * 1000;
-                    
-                    this.isPlaying = true;
-                    btn.innerHTML = '<i class="fas fa-pause"></i> Duraklat';
-                    
-                    this.intervalId = setInterval(() => {
-                        if (this.currentIndex >= this.words.length - 1) {
-                            this.toggle(); // Bitince durdur
-                            return;
-                        }
-                        this.currentIndex++;
-                        document.getElementById('readerDisplay').innerHTML = this.formatBionic(this.words[this.currentIndex]);
-                        this.updateProgress();
-                    }, delay);
-                }
-            },
-
-            reset: function() {
-                clearInterval(this.intervalId);
-                this.isPlaying = false;
-                this.currentIndex = 0;
-                document.getElementById('btnReaderPlay').innerHTML = '<i class="fas fa-play"></i> Başlat';
-                if(this.words.length > 0) {
-                    document.getElementById('readerDisplay').innerHTML = this.formatBionic(this.words[0]);
-                    this.updateProgress();
-                } else {
-                    document.getElementById('readerDisplay').innerHTML = "HAZIR";
-                    document.getElementById('readerProgress').style.width = '0%';
-                }
-            }
-        };
-
-        // ==========================================
-        // 4. POMODORO ZAMANLAYICI BEYNİ
-        // ==========================================
-        const OmniTimers = {
-            timeLeft: 25 * 60,
-            interval: null,
-            isRunning: false,
-            isWorkMode: true,
-
-            togglePomo: function() {
-                const btn = document.getElementById('btnPomo');
-                if (this.isRunning) {
-                    clearInterval(this.interval);
-                    this.isRunning = false;
-                    btn.innerHTML = '<i class="fas fa-play"></i> Başlat';
-                } else {
-                    this.isRunning = true;
-                    btn.innerHTML = '<i class="fas fa-pause"></i> Duraklat';
-                    this.interval = setInterval(() => {
-                        if (this.timeLeft > 0) {
-                            this.timeLeft--;
-                            this.updateDisplay();
-                        } else {
-                            this.switchMode();
-                        }
-                    }, 1000);
-                }
-            },
-
-            resetPomo: function() {
-                clearInterval(this.interval);
-                this.isRunning = false;
-                this.isWorkMode = true;
-                this.timeLeft = parseInt(document.getElementById('cfgWork').value) * 60;
-                document.getElementById('btnPomo').innerHTML = '<i class="fas fa-play"></i> Başlat';
-                document.getElementById('pomoBadge').className = 'badge work';
-                document.getElementById('pomoBadge').innerText = 'Çalışma Evresi';
-                this.updateDisplay();
-            },
-
-            switchMode: function() {
-                this.isWorkMode = !this.isWorkMode;
-                const badge = document.getElementById('pomoBadge');
-                if (this.isWorkMode) {
-                    this.timeLeft = parseInt(document.getElementById('cfgWork').value) * 60;
-                    badge.className = 'badge work';
-                    badge.innerText = 'Çalışma Evresi';
-                    new Audio('https://actions.google.com/sounds/v1/alarms/beep_short.ogg').play();
-                } else {
-                    this.timeLeft = parseInt(document.getElementById('cfgBreak').value) * 60;
-                    badge.className = 'badge break';
-                    badge.innerText = 'Mola Evresi';
-                    new Audio('https://actions.google.com/sounds/v1/alarms/alarm_clock.ogg').play();
-                }
-                this.updateDisplay();
-            },
-
-            updateDisplay: function() {
-                const m = Math.floor(this.timeLeft / 60).toString().padStart(2, '0');
-                const s = (this.timeLeft % 60).toString().padStart(2, '0');
-                document.getElementById('pomoDisplay').innerText = `${m}:${s}`;
-            }
-        };
-
-        // ==========================================
-        // 5. GÖREV MATRİSİ BEYNİ
-        // ==========================================
-        const OmniTasks = {
-            add: function() {
-                const input = document.getElementById('taskInput');
-                const quad = document.getElementById('taskQuad').value;
-                const text = input.value.trim();
-                
-                if (!text) return;
-
-                const div = document.createElement('div');
-                div.className = 'task-item';
-                div.innerHTML = `
-                    <input type="checkbox" onclick="this.parentElement.style.opacity = this.checked ? '0.5' : '1'">
-                    <span style="flex: 1;">${text}</span>
-                    <button class="btn btn-danger btn-sm" onclick="this.parentElement.remove()"><i class="fas fa-times"></i></button>
-                `;
-                
-                document.getElementById('m' + quad).appendChild(div);
-                input.value = '';
-            }
-        };
-
-        // ==========================================
-        // 6. SES ODASI (BINAURAL) BEYNİ
-        // ==========================================
-        const OmniAudio = {
-            ctx: null, oscL: null, oscR: null, isPlaying: false,
+            words: [], idx: 0, timer: null, isRun: false,
             
-            toggle: function() {
-                if (!this.ctx) this.ctx = new (window.AudioContext || window.webkitAudioContext)();
-                const btn = document.getElementById('btnAudio');
+            handleFile: async function(e) {
+                const file = e.target.files[0]; if(!file) return;
+                const ext = file.name.split('.').pop().toLowerCase();
+                const raw = document.getElementById('rawInput'); raw.value = "Yükleniyor...";
+                try {
+                    if(ext==='txt'||ext==='md') raw.value = await file.text();
+                    else if(ext==='docx') raw.value = (await mammoth.extractRawText({arrayBuffer: await file.arrayBuffer()})).value;
+                    else if(ext==='pdf') {
+                        const pdf = await pdfjsLib.getDocument({data: await file.arrayBuffer()}).promise;
+                        let text=""; for(let i=1;i<=pdf.numPages;i++) text += (await (await pdf.getPage(i)).getTextContent()).items.map(s=>s.str).join(" ")+" ";
+                        raw.value=text;
+                    }
+                } catch(err) { raw.value=""; alert("Hata"); }
+                e.target.value='';
+            },
+            processText: function() {
+                const t = document.getElementById('rawInput').value.trim();
+                if(!t) return;
+                this.words = t.split(/\s+/).filter(w=>w.length>0);
+                this.idx = 0; this.renderWord();
+            },
+            adjWpm: function(val) { const e = document.getElementById('cfgWpm'); e.value = Math.max(50, parseInt(e.value)+val); },
+            adjChunk: function(val) { const e = document.getElementById('cfgChunk'); e.value = Math.max(1, parseInt(e.value)+val); },
+            adjMaxChar: function(val) { const e = document.getElementById('cfgMaxChar'); e.value = Math.max(10, parseInt(e.value)+val); },
+            updateVars: function() {},
+            
+            formatWord: function(w) {
+                if(!w) return "";
+                if(w.length > parseInt(document.getElementById('cfgMaxChar').value||25)) w = w.substring(0,25);
+                const isBionic = document.getElementById('chkBionic').checked;
+                const isUltra = document.getElementById('chkBionicUltra').checked;
+                const isSpritz = document.getElementById('chkSpritz').checked;
+                const isBee = document.getElementById('chkBeeLine').checked;
+                const isBlink = document.getElementById('chkBlink').checked;
+
+                let html = "";
+                let orp = w.length === 3 ? 1 : Math.max(0, Math.floor((w.length - 1) * 0.35));
+                let boldLen = Math.ceil(w.length/2);
+
+                for(let i=0; i<w.length; i++) {
+                    let st = ""; let cl = "";
+                    if(isUltra) { if(w.length<=3 || i<2 || i>=w.length-1) cl="b-bold"; }
+                    else if(isBionic) { if(i<boldLen) cl="b-bold"; }
+                    
+                    if(isSpritz && i===orp) { st+="color:var(--danger); font-weight:900;"; cl=""; }
+                    if(isBee) { let r=i/(w.length-1||1); st+=`color:rgb(${59+(187*r)},${130-(58*r)},${246-(93*r)});`; }
+                    if(isBlink) cl+=" flash-blink";
+                    html += `<span class="${cl}" style="${st}">${w[i]}</span>`;
+                }
+                return html;
+            },
+            renderWord: function() {
+                if(!this.words.length) return;
+                const ch = parseInt(document.getElementById('inpChunk').value||1);
+                const eIdx = Math.min(this.idx + ch, this.words.length);
+                let hw = "";
+                for(let i=this.idx; i<eIdx; i++) hw += this.formatWord(this.words[i]) + " ";
+                document.getElementById('readerDisplay').innerHTML = hw.trim();
                 
-                if (this.isPlaying) {
-                    this.oscL.stop(); this.oscR.stop();
-                    this.isPlaying = false;
-                    btn.innerHTML = '<i class="fas fa-play"></i> Sesi Başlat (Alpha Dalgaları)';
+                if(document.getElementById('chkJuxtapoz').checked) {
+                    document.getElementById('spritzLine').style.display='block';
+                    document.getElementById('rsvpPrevWord').innerText = this.idx>0 ? this.words[this.idx-1] : "";
+                    document.getElementById('rsvpNextWord').innerText = eIdx<this.words.length ? this.words[eIdx] : "";
                 } else {
-                    const merger = this.ctx.createChannelMerger(2);
-                    
-                    this.oscL = this.ctx.createOscillator();
-                    this.oscL.type = 'sine';
-                    this.oscL.frequency.value = 300; // Sol kulak
-                    
-                    this.oscR = this.ctx.createOscillator();
-                    this.oscR.type = 'sine';
-                    this.oscR.frequency.value = 310; // Sağ kulak (Fark 10Hz Alpha)
-                    
-                    this.oscL.connect(merger, 0, 0); // Sol kanal
-                    this.oscR.connect(merger, 0, 1); // Sağ kanal
-                    merger.connect(this.ctx.destination);
-                    
-                    this.oscL.start(); this.oscR.start();
-                    this.isPlaying = true;
-                    btn.innerHTML = '<i class="fas fa-stop"></i> Sesi Durdur';
+                    document.getElementById('spritzLine').style.display='none';
+                    document.getElementById('rsvpPrevWord').innerText = ""; document.getElementById('rsvpNextWord').innerText = "";
+                }
+                document.getElementById('readProg').style.width = ((eIdx/this.words.length)*100)+'%';
+                document.getElementById('progText').innerText = `${eIdx} / ${this.words.length}`;
+            },
+            getDelay: function() {
+                const base = (60000 / parseInt(document.getElementById('cfgWpm').value||350)) * parseInt(document.getElementById('inpChunk').value||1);
+                if(!document.getElementById('chkPacing')?.checked && !document.getElementById('chkDynamic')?.checked) return base;
+                let w = this.words[this.idx] || ""; let lc = w.slice(-1);
+                if(['.','!','?'].includes(lc)) return base*2.2;
+                if([',',';',':'].includes(lc)) return base*1.5;
+                if(w.length>9) return base*1.3;
+                return base;
+            },
+            toggle: function() {
+                if(!this.words.length) return;
+                const ch = parseInt(document.getElementById('inpChunk').value||1);
+                if(this.isRun) { clearTimeout(this.timer); this.isRun=false; document.getElementById('btnPlay').innerHTML='<i class="fas fa-play"></i> Başlat'; }
+                else {
+                    this.isRun=true; document.getElementById('btnPlay').innerHTML='<i class="fas fa-pause"></i> Duraklat';
+                    const tick = () => {
+                        if(!this.isRun) return;
+                        if(this.idx + ch >= this.words.length) { this.idx = this.words.length-1; this.renderWord(); this.toggle(); return; }
+                        let d = this.getDelay(); this.idx+=ch; this.renderWord();
+                        this.timer = setTimeout(tick, d);
+                    }; tick();
+                }
+            },
+            seek: function(v) { this.idx = Math.max(0, Math.min(this.words.length-1, this.idx+v)); this.renderWord(); },
+            reset: function() { clearTimeout(this.timer); this.isRun=false; this.idx=0; document.getElementById('btnPlay').innerHTML='<i class="fas fa-play"></i> Başlat'; if(this.words.length) this.renderWord(); },
+            switchView: function(v) {
+                document.getElementById('viewRsvp').style.display = v==='rsvp'?'flex':'none';
+                document.getElementById('viewText').style.display = v==='text'?'block':'none';
+                if(v==='text') document.getElementById('viewText').innerHTML = `<p>${this.words.join(' ')}</p>`;
+            }
+        };
+
+        // --- 4. OMNITIMERS ---
+        const OmniTimers = {
+            pTime: 25*60, pInt: null, pRun: false, pWork: true,
+            adjTimer: function(t, v) { const el=document.getElementById(t==='w'?'cfgWork':'cfgBreak'); el.value=Math.max(1, parseInt(el.value)+v); this.resetPomo(); },
+            togglePomo: function() {
+                const btn = document.getElementById('btnTimerStart');
+                if(this.pRun) { clearInterval(this.pInt); this.pRun=false; btn.innerHTML='<i class="fas fa-play"></i> Başlat'; }
+                else {
+                    this.pRun=true; btn.innerHTML='<i class="fas fa-pause"></i> Duraklat';
+                    this.pInt = setInterval(()=>{
+                        if(this.pTime>0) { this.pTime--; this.updateDisp(); }
+                        else this.switchM();
+                    },1000);
+                }
+            },
+            resetPomo: function() {
+                clearInterval(this.pInt); this.pRun=false; this.pWork=true;
+                this.pTime=parseInt(document.getElementById('cfgWork').value||25)*60;
+                document.getElementById('btnTimerStart').innerHTML='<i class="fas fa-play"></i> Başlat';
+                document.getElementById('timerModeBadge').className='timer-badge work'; document.getElementById('timerModeBadge').innerText='Çalışma Evresi';
+                this.updateDisp();
+            },
+            switchM: function() {
+                if(this.pWork) { OmniStore.data.stats.pomoCount++; OmniStore.data.stats.focusTime+=parseInt(document.getElementById('cfgWork').value||25); OmniStore.save(); OmniHabits.render(); }
+                this.pWork = !this.pWork;
+                const b=document.getElementById('timerModeBadge');
+                if(this.pWork) { this.pTime=parseInt(document.getElementById('cfgWork').value||25)*60; b.className='timer-badge work'; b.innerText='Çalışma Evresi'; }
+                else { this.pTime=parseInt(document.getElementById('cfgBreak').value||5)*60; b.className='timer-badge break'; b.innerText='Mola Evresi'; }
+                this.updateDisp();
+            },
+            updateDisp: function() {
+                document.getElementById('timerDisplay').innerText = `${String(Math.floor(this.pTime/60)).padStart(2,'0')}:${String(this.pTime%60).padStart(2,'0')}`;
+            },
+            sTime: 0, sInt: null, sRun: false, laps: [],
+            toggleSw: function() {
+                if(this.sRun) { clearInterval(this.sInt); this.sRun=false; document.getElementById('btnSw').innerHTML='<i class="fas fa-play"></i> Başlat'; }
+                else { this.sRun=true; document.getElementById('btnSw').innerHTML='<i class="fas fa-pause"></i> Duraklat'; this.sInt=setInterval(()=>{this.sTime++; document.getElementById('swDisplay').innerText=this.fmt(this.sTime);},1000); }
+            },
+            resetSw: function() { clearInterval(this.sInt); this.sRun=false; this.sTime=0; this.laps=[]; document.getElementById('btnSw').innerHTML='<i class="fas fa-play"></i> Başlat'; document.getElementById('swDisplay').innerText="00:00:00"; document.getElementById('lapTimes').innerHTML=""; },
+            recordLap: function() { if(!this.sRun) return; this.laps.unshift(this.fmt(this.sTime)); document.getElementById('lapTimes').innerHTML = this.laps.map((l,i)=>`<div class="lap-item"><span>Tur ${this.laps.length-i}</span><strong>${l}</strong></div>`).join(''); },
+            fmt: function(s) { return `${String(Math.floor(s/3600)).padStart(2,'0')}:${String(Math.floor((s%3600)/60)).padStart(2,'0')}:${String(s%60).padStart(2,'0')}`; }
+        };
+
+        // --- 5. OMNITASKS ---
+        const OmniTasks = {
+            render: function() {
+                ['q1','q2','q3','q4'].forEach(q=>{
+                    const c = document.getElementById('mq'+q); c.innerHTML="";
+                    OmniStore.data.tasks[q].forEach((t,i)=>{
+                        c.innerHTML += `<div class="task-item ${t.done?'completed':''}"><input type="checkbox" class="task-checkbox" ${t.done?'checked':''} onchange="OmniTasks.tog('${q}',${i})"><span class="task-text">${escapeHTML(t.text)}</span><button class="task-delete" onclick="OmniTasks.del('${q}',${i})"><i class="fas fa-times"></i></button></div>`;
+                    });
+                });
+                const ac = document.getElementById('mAnti'); ac.innerHTML="";
+                OmniStore.data.anti.forEach((t,i)=>{ ac.innerHTML += `<div class="anti-task-item"><span class="anti-task-text">❌ ${escapeHTML(t)}</span><button class="task-delete" onclick="OmniTasks.delAnti(${i})"><i class="fas fa-times"></i></button></div>`; });
+            },
+            add: function() { const v=document.getElementById('taskInput'); if(!v.value.trim()) return; OmniStore.data.tasks[document.getElementById('taskQuad').value].push({text:v.value.trim(), done:false}); OmniStore.save(); v.value=''; this.render(); },
+            tog: function(q,i) { OmniStore.data.tasks[q][i].done = !OmniStore.data.tasks[q][i].done; OmniStore.save(); this.render(); },
+            del: function(q,i) { OmniStore.data.tasks[q].splice(i,1); OmniStore.save(); this.render(); },
+            addAnti: function() { const v=document.getElementById('antiInput'); if(!v.value.trim()) return; OmniStore.data.anti.push(v.value.trim()); OmniStore.save(); v.value=''; this.render(); },
+            delAnti: function(i) { OmniStore.data.anti.splice(i,1); OmniStore.save(); this.render(); }
+        };
+
+        // --- 6. OMNIAUDIO (BINAURAL & NOISE & VISUALIZER) ---
+        const OmniAudio = {
+            ctx: null, oscL: null, oscR: null, noiseSrc: null, noiseGain: null, isRun: false, an: null, visId: null, vd: null,
+            initCtx: function() { if(!this.ctx) { this.ctx=new(window.AudioContext||window.webkitAudioContext)(); this.an=this.ctx.createAnalyser(); this.an.fftSize=256; this.vd=new Uint8Array(this.an.frequencyBinCount); } },
+            toggleBinaural: function(name, lf, rf, btn) {
+                if(!document.getElementById('chkMasterAudio').checked) return;
+                this.initCtx();
+                if(this.isRun) { this.stopAll(); btn.querySelector('.play-btn').innerText="▶"; }
+                else {
+                    this.stopAll();
+                    const mg = this.ctx.createGain(); mg.gain.value = parseInt(document.getElementById('cfgVolume')?.value||50)/100; mg.connect(this.ctx.destination); mg.connect(this.an);
+                    this.oscL=this.ctx.createOscillator(); this.oscL.type=document.getElementById('waveType')?.value||'sine'; this.oscL.frequency.value=lf;
+                    this.oscR=this.ctx.createOscillator(); this.oscR.type=document.getElementById('waveType')?.value||'sine'; this.oscR.frequency.value=rf;
+                    const pL=this.ctx.createStereoPanner(); pL.pan.value=-1; const pR=this.ctx.createStereoPanner(); pR.pan.value=1;
+                    this.oscL.connect(pL); this.oscR.connect(pR); pL.connect(mg); pR.connect(mg);
+                    this.oscL.start(); this.oscR.start(); this.isRun=true; btn.querySelector('.play-btn').innerText="⏹";
+                }
+            },
+            toggleNoise: function(type, btn) {
+                if(!document.getElementById('chkMasterAudio').checked) return;
+                this.initCtx();
+                if(this.noiseSrc) { this.stopAll(); btn.querySelector('.play-btn').innerText="▶"; }
+                else {
+                    this.stopAll();
+                    const bs=this.ctx.sampleRate*2; const b=this.ctx.createBuffer(1,bs,this.ctx.sampleRate); const d=b.getChannelData(0); let br=0;
+                    for(let i=0;i<bs;i++) {
+                        if(type==='white') d[i]=(Math.random()*2-1)*0.3;
+                        else if(type==='pink') d[i]=((Math.random()+Math.random()+Math.random()-1.5)/1.5)*0.3;
+                        else { br+=(Math.random()*2-1)*0.02; br=Math.max(-1,Math.min(1,br)); d[i]=br*0.3; }
+                    }
+                    this.noiseSrc=this.ctx.createBufferSource(); this.noiseSrc.buffer=b; this.noiseSrc.loop=true;
+                    this.noiseGain=this.ctx.createGain(); this.noiseGain.gain.value=0.5; this.noiseSrc.connect(this.noiseGain);
+                    this.noiseGain.connect(this.ctx.destination); this.noiseGain.connect(this.an);
+                    this.noiseSrc.start(); btn.querySelector('.play-btn').innerText="⏹";
+                }
+            },
+            stopAll: function() {
+                try{if(this.oscL)this.oscL.stop();}catch(e){} try{if(this.oscR)this.oscR.stop();}catch(e){} this.isRun=false;
+                try{if(this.noiseSrc)this.noiseSrc.stop();}catch(e){} this.noiseSrc=null;
+                document.querySelectorAll('.play-btn').forEach(b=>b.innerText="▶");
+            },
+            toggleVisualizer: function() {
+                if(document.getElementById('chkVisualizer').checked) {
+                    document.getElementById('audioVisualizer').style.display='block';
+                    const cv=document.getElementById('visualizerCanvas'); const cx=cv.getContext('2d');
+                    const draw=()=>{
+                        if(!this.an) return;
+                        this.visId=requestAnimationFrame(draw); this.an.getByteFrequencyData(this.vd);
+                        cx.clearRect(0,0,cv.width,cv.height); const bw=(cv.width/this.vd.length)*2.5; let x=0;
+                        for(let i=0;i<this.vd.length;i++) { const bh=(this.vd[i]/255)*cv.height*0.7; cx.fillStyle=`hsl(${i*2},100%,50%)`; cx.fillRect(x,cv.height-bh,bw,bh); x+=bw+1; }
+                    }; draw();
+                } else { document.getElementById('audioVisualizer').style.display='none'; cancelAnimationFrame(this.visId); }
+            }
+        };
+
+        // --- 7. OMNIMEMORY ---
+        const OmniMemory = {
+            sNum: 1, sTimer: null, sMs: 0, 
+            initSchulte: function() {
+                const b=document.getElementById('schulteBoard'); const r=document.getElementById('schulteResult'); b.innerHTML=''; b.style.display='grid'; r.innerText='';
+                this.sNum=1; this.sMs=0; clearInterval(this.sTimer); this.sTimer=setInterval(()=>this.sMs+=100,100);
+                Array.from({length:25},(_,i)=>i+1).sort(()=>Math.random()-0.5).forEach(n=>{
+                    const btn=document.createElement('button'); btn.className='s-btn'; btn.innerText=n;
+                    btn.onclick=()=>{
+                        if(n===this.sNum){ btn.classList.add('correct'); this.sNum++; if(this.sNum>25){clearInterval(this.sTimer); b.style.display='none'; r.innerText=`Tebrikler! ${this.sMs/1000} Saniye.`;} }
+                        else { btn.classList.add('wrong'); setTimeout(()=>btn.classList.remove('wrong'),300); }
+                    }; b.appendChild(btn);
+                });
+            },
+            mSeq: [], mLvl: 1, mAct: false,
+            startMatrix: function() {
+                const b=document.getElementById('memBoard'); const r=document.getElementById('memResult'); b.innerHTML=''; r.innerText='';
+                this.mSeq=[]; const sz=Math.min(3+Math.floor((this.mLvl-1)/2),6); const cnt=Math.min(3+this.mLvl,12);
+                b.style.gridTemplateColumns=`repeat(${sz},1fr)`; b.style.maxWidth=`${sz*50+(sz-1)*8}px`;
+                const pos=Array.from({length:sz*sz},(_,i)=>i).sort(()=>Math.random()-0.5).slice(0,cnt);
+                for(let i=0;i<sz*sz;i++){
+                    const t=document.createElement('div'); t.className='m-tile';
+                    t.onclick=()=>{
+                        if(!this.mAct) return;
+                        const idx=pos.indexOf(i);
+                        if(idx!==-1 && !this.mSeq.includes(idx)) {
+                            t.classList.add('correct'); this.mSeq.push(idx);
+                            if(this.mSeq.length===cnt) {
+                                if(this.mSeq.every((v,k)=>v===k)){ this.mLvl++; document.getElementById('memLvl').innerText=this.mLvl; r.style.color='var(--success)'; r.innerText='Geçtin!'; }
+                                else { r.style.color='var(--danger)'; r.innerText='Yanlış Sıra!'; } this.mAct=false;
+                            }
+                        } else { t.classList.add('wrong'); setTimeout(()=>t.classList.remove('wrong'),300); }
+                    }; b.appendChild(t);
+                }
+                b.style.display='grid'; this.mAct=false; let fIdx=0;
+                const fInt=setInterval(()=>{
+                    if(fIdx<pos.length){ const t=b.children[pos[fIdx]]; t.classList.add('flash'); setTimeout(()=>t.classList.remove('flash'),500); fIdx++; }
+                    else { clearInterval(fInt); this.mAct=true; }
+                }, 800);
+            },
+            metInt: null, metRun: false,
+            adjBpm: function(v){ const e=document.getElementById('cfgBpm'); e.value=Math.max(30,Math.min(300,parseInt(e.value)+v)); if(this.metRun){this.toggleMetro();this.toggleMetro();} },
+            toggleMetro: function() {
+                const b=document.getElementById('btnMetro');
+                if(this.metRun){ clearInterval(this.metInt); this.metRun=false; b.innerHTML='<i class="fas fa-play"></i> Başlat'; }
+                else {
+                    OmniAudio.initCtx(); this.metRun=true; b.innerHTML='<i class="fas fa-stop"></i> Durdur';
+                    this.metInt=setInterval(()=>{
+                        const d=document.getElementById('metroDot'); d.classList.add('active'); setTimeout(()=>d.classList.remove('active'),100);
+                        const o=OmniAudio.ctx.createOscillator(); const g=OmniAudio.ctx.createGain(); o.type='sine'; o.frequency.value=800; g.gain.value=0.1;
+                        o.connect(g); g.connect(OmniAudio.ctx.destination); o.start(); o.stop(OmniAudio.ctx.currentTime+0.05);
+                    }, 60000/parseInt(document.getElementById('cfgBpm').value));
                 }
             }
         };
 
-        // ==========================================
-        // 7. SCHULTE TABLOSU BEYNİ
-        // ==========================================
-        const OmniMemory = {
-            currentNumber: 1,
-            initSchulte: function() {
-                const board = document.getElementById('schulteBoard');
-                board.innerHTML = '';
-                this.currentNumber = 1;
-                
-                let nums = Array.from({length: 25}, (_, i) => i + 1);
-                nums.sort(() => Math.random() - 0.5); // Karıştır
-                
-                nums.forEach(n => {
-                    const btn = document.createElement('button');
-                    btn.className = 'schulte-btn';
-                    btn.innerText = n;
-                    btn.onclick = () => {
-                        if (n === this.currentNumber) {
-                            btn.style.background = 'var(--success)';
-                            btn.style.color = 'white';
-                            this.currentNumber++;
-                            if(this.currentNumber > 25) alert('Tebrikler! Tabloyu tamamladınız.');
-                        } else {
-                            btn.style.background = 'var(--danger)';
-                            setTimeout(() => btn.style.background = 'var(--bg-secondary)', 300);
-                        }
-                    };
-                    board.appendChild(btn);
-                });
+        // --- 8. OMNINOTES & VOCAB ---
+        const OmniNotes = {
+            init: function() { document.getElementById('notesInput').value = OmniStore.data.notes; },
+            save: function() { OmniStore.data.notes = document.getElementById('notesInput').value; OmniStore.save(); },
+            clear: function() { document.getElementById('notesInput').value = ''; this.save(); },
+            export: function() { const b=new Blob([OmniStore.data.notes],{type:"text/plain"}); const a=document.createElement('a'); a.href=URL.createObjectURL(b); a.download="Omni_Not.txt"; a.click(); }
+        };
+
+        const OmniVocab = {
+            render: function() {
+                const c=document.getElementById('vocabList'); c.innerHTML='';
+                OmniStore.data.vocab.forEach((v,i)=>{ c.innerHTML+=`<div style="display:flex; justify-content:space-between; margin-bottom:0.3rem; font-size:0.9rem;"><span><b>${escapeHTML(v.tr)}</b> - ${escapeHTML(v.en)}</span><button style="background:none;border:none;color:var(--danger);cursor:pointer;" onclick="OmniVocab.del(${i})"><i class="fas fa-times"></i></button></div>`; });
+            },
+            add: function() { const tr=document.getElementById('vocabTr'); const en=document.getElementById('vocabEn'); if(!tr.value||!en.value) return; OmniStore.data.vocab.push({tr:tr.value.trim(), en:en.value.trim()}); OmniStore.save(); tr.value=''; en.value=''; this.render(); },
+            del: function(i) { OmniStore.data.vocab.splice(i,1); OmniStore.save(); this.render(); },
+            clear: function() { OmniStore.data.vocab=[]; OmniStore.save(); this.render(); },
+            test: function() {
+                if(!OmniStore.data.vocab.length) return alert("Kelime yok!");
+                const r = OmniStore.data.vocab[Math.floor(Math.random()*OmniStore.data.vocab.length)];
+                const a = prompt(`"${r.tr}" yabancı karşılığı?`); if(!a) return;
+                alert(a.toLowerCase().trim()===r.en.toLowerCase().trim() ? "✅ Doğru!" : `❌ Yanlış. Cevap: ${r.en}`);
             }
         };
+
+        // --- 9. OMNIHABITS ---
+        const OmniHabits = {
+            render: function() {
+                const c=document.getElementById('habitsList'); c.innerHTML=''; const td=new Date().toDateString();
+                OmniStore.data.habits.forEach((h,i)=>{
+                    const d=h.last===td;
+                    c.innerHTML+=`<div class="habit-item"><div style="flex:1;"><strong style="text-decoration:${d?'line-through':'none'}">${escapeHTML(h.name)}</strong></div><div class="habit-streak">🔥 ${h.st}</div><button class="btn btn-sm ${d?'btn-secondary':'btn-success'}" style="margin-left:1rem;" onclick="OmniHabits.chk(${i})" ${d?'disabled':''}><i class="fas fa-check"></i></button><button class="btn btn-sm btn-danger" style="margin-left:0.5rem;" onclick="OmniHabits.del(${i})"><i class="fas fa-trash"></i></button></div>`;
+                });
+                document.getElementById('statFocusTime').innerHTML = `${OmniStore.data.stats.focusTime}<span style="font-size:1.2rem;">dk</span>`;
+                document.getElementById('statPomoCount').innerText = OmniStore.data.stats.pomoCount;
+            },
+            add: function() { const v=document.getElementById('habitInput'); if(!v.value.trim()) return; OmniStore.data.habits.push({name:v.value.trim(), st:0, last:null}); OmniStore.save(); v.value=''; this.render(); },
+            chk: function(i) { OmniStore.data.habits[i].st++; OmniStore.data.habits[i].last=new Date().toDateString(); OmniStore.save(); this.render(); },
+            del: function(i) { OmniStore.data.habits.splice(i,1); OmniStore.save(); this.render(); }
+        };
+
+        // --- 10. SYNC & LIBRARY ---
+        const OmniSync = {
+            exportData: function() { OmniStore.save(); const b=new Blob([localStorage.getItem('omni_focus_pro_data')],{type:"application/json"}); const a=document.createElement('a'); a.href=URL.createObjectURL(b); a.download="Omni_Yedek.json"; a.click(); },
+            importData: function(e) { const f=e.target.files[0]; if(!f) return; const r=new FileReader(); r.onload=(ev)=>{ try{JSON.parse(ev.target.result); localStorage.setItem('omni_focus_pro_data',ev.target.result); location.reload();}catch(e){alert("Hata");}}; r.readAsText(f); }
+        };
+        const Library = {
+            search: function() { const q=document.getElementById('libSearch').value.toLowerCase(); document.querySelectorAll('.accordion-item').forEach(i=>{ const t=i.textContent.toLowerCase(); i.style.display=t.includes(q)?'block':'none'; if(q&&t.includes(q))i.classList.add('open');else i.classList.remove('open'); }); },
+            toggle: function(el) { el.parentElement.classList.toggle('open'); }
+        };
+
+        // INIT
+        window.onload = () => { OmniStore.load(); OmniTasks.render(); OmniNotes.init(); OmniVocab.render(); OmniHabits.render(); };
     </script>
 </body>
 </html>
